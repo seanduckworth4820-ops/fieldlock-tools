@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Load Ready Trainer</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#0b0b0b; --muted:#3d3d3d; --line:#6e6e6e; --soft:#efefef;
+  --accent:#0047ab; --on-accent:#ffffff; --warn-bg:#fff4c2; --warn-line:#6b5400;
+  --good:#0a6b2a; --bad:#a10000; --tap:56px;
+}
+html.night{
+  color-scheme:dark;
+  --bg:#0d0d0d; --ink:#f2f2f2; --muted:#c8c8c8; --line:#8a8a8a; --soft:#1e1e1e;
+  --accent:#7fb2ff; --on-accent:#000000; --warn-bg:#2b2400; --warn-line:#e0c040;
+  --good:#6fe08f; --bad:#ff7a7a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--ink);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.hbtn{min-height:48px;min-width:48px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.hbtn[hidden]{display:none}
+main{max-width:760px;margin:0 auto;padding:12px}
+h2{font-size:23px;margin:8px 0 10px;line-height:1.25}
+h3{font-size:19px;margin:20px 0 8px}
+p{margin:8px 0}
+.cite{color:var(--muted);font-size:15px}
+.grp{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{display:block;width:100%;min-height:var(--tap);text-align:left;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:19px;line-height:1.25;cursor:pointer}
+.tile small{display:block;font-weight:500;font-size:15px;color:var(--muted);margin-top:3px}
+.tile.done{border-color:var(--good)}
+.tile:active,.btn:active,.hbtn:active{background:var(--soft)}
+.btn{min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin:4px 6px 4px 0}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.warn{background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:16px}
+.warn b{display:block}
+.card{border:2px solid var(--ink);border-radius:12px;padding:14px;margin:10px 0}
+.remember{border-left:6px solid var(--accent);padding:8px 12px;background:var(--soft);border-radius:6px;font-weight:700;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;min-height:var(--tap);padding:12px 14px;margin:8px 0;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.opt.right{border-color:var(--good);border-width:3px}
+.opt.wrong{border-color:var(--bad);border-width:3px;border-style:dashed}
+.opt.picked{border-color:var(--ink);border-width:3px}
+.opt[disabled]{cursor:default}
+.fb{font-weight:700;margin-top:8px}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.flash{min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:22px;font-weight:700;cursor:pointer;user-select:none}
+.flash .sub{font-size:18px;font-weight:500;margin-top:8px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent)}
+label.fld{display:block;font-weight:700;margin:12px 0 4px}
+input.txt::placeholder{color:var(--muted);opacity:1}
+input.txt{width:100%;min-height:52px;font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.status{font-weight:700;overflow-wrap:anywhere}
+.savewarn{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:10px 12px;font-weight:700}
+.site{border:2px solid var(--accent);border-radius:12px;padding:12px;margin:12px 0}
+.site b{display:block}
+.site{overflow-wrap:anywhere}
+.mark{display:block;font-size:14px;font-weight:800;margin-top:4px}
+.tile,.card,p,td,th,h2{overflow-wrap:anywhere}
+.status.ok{color:var(--good)} .status.no{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.hidden{display:none}
+main h2[tabindex="-1"]:focus,main p[tabindex="-1"]:focus,main div[tabindex="-1"]:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.lic-banner{background:var(--warn-bg);border-bottom:2px solid var(--warn-line);padding:6px 12px;font-weight:700;font-size:15px;text-align:center}
+#printSheet{display:none}
+@media print{
+  html,html.night{color-scheme:light;background:#fff !important}
+  body{background:#fff !important;color:#000;font-size:11pt}
+  header,main,.lic-banner,.savewarn,#live{display:none !important}
+  #printSheet{display:block !important;padding:0}
+  #printSheet table{font-size:10pt;page-break-inside:auto}
+  #printSheet h2{font-size:15pt}
+  #printSheet tr{page-break-inside:avoid}
+  #printSheet th,#printSheet td{border:1px solid #000;color:#000;padding:4px 6px}
+  #printSheet table.sig{page-break-inside:avoid}
+  #printSheet p{margin:5px 0}
+  #printSheet th{background:#e6e6e6}
+  #printSheet p,#printSheet td{overflow-wrap:anywhere}
+  #printSheet .disc{border:2px solid #000;padding:6px 8px;font-weight:700;font-size:11pt}
+  @page{margin:0.6in}
+}
+</style>
+</head>
+<body>
+<div id="licBanner" class="lic-banner">Not licensed. Printing is off until a license key is entered in Setup.</div>
+<header>
+  <button class="hbtn" id="backBtn" hidden aria-label="Back">Back</button>
+  <h1 id="title">Load Ready Trainer</h1>
+  <button class="hbtn" id="nightBtn">Night</button>
+</header>
+<main id="main"></main>
+<div id="live" class="vh" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script id="content" type="application/json">{"version":"1.7","checked":"December 6, 2026","checkedNote":"Checked December 6, 2026 against eCFR text (Title 49 up to date as of October 15 to 23, 2026; Title 40 up to date as of September 21 to October 19, 2026), osha.gov 29 CFR 1910.120 and 1910.1200, the ERG 2024, 327 IAC 2-6.1-7, and Federal Register rules through December 6, 2026. HM-268E (effective December 2, 2026) removed PHMSA's own list of hazardous substances and RQs and now points to EPA's list at 40 CFR 302.4. HM-268D (2026) allows emergency response information in electronic form. Neither changes what is taught here.","lessons":[{"id":"L1","title":"Before you touch anything: your site training","minutes":5,"body":["This app teaches basics. It does not clear you to work. Your employer decides which tasks you may do and when.","Chemical hazard training (HazCom) comes at your initial assignment, before you work with the chemicals. [29 CFR 1910.1200(h)(1)]","At a hazardous waste treatment, storage and disposal (TSD) facility, workers exposed to hazardous substances get HAZWOPER training. [29 CFR 1910.120(p)(7)]","Facility (RCRA) training: new people may not work in unsupervised positions until that training is done, and it must be done within 6 months. [40 CFR 264.16(b)]","On day one, ask and learn: where the eyewash and shower are, what PPE your job needs, what the facility alarm sounds like, your evacuation route and assembly point, and who the emergency coordinator is."],"remember":"If you have not been trained and told you can do a task, do not do it. Ask first.","cite":"29 CFR 1910.1200(h)(1); 1910.120(p)(7); 40 CFR 264.16(b)"},{"id":"L2","title":"DOT hazmat training: why you get it","minutes":5,"body":["This lesson is the DOT transport rule only. Your site training in Lesson 1 still comes first for anything with exposure.","If your work touches hazmat in transport, you are a hazmat employee: loading, unloading or handling it, preparing it for shipment, filling out shipping papers, and driving a hazmat load. [49 CFR 171.8]","DOT training has five parts: general awareness, function-specific (your own job), safety, security awareness, and in-depth security (only at companies that must have a security plan). [172.704(a)]","New or changing jobs: you may do those DOT hazmat functions before training is done only under the direct supervision of a properly trained and knowledgeable hazmat employee, and training must be done within 90 days. [172.704(c)(1)]","Refresher: at least once every three years. [172.704(c)(2)]","Your employer keeps a record for the past three years, while you work there and for 90 days after: your name, your most recent training date, a description, copy or location of the materials, the trainer's name and address, and a certification that you were trained and tested. [172.704(d)]"],"remember":"DOT tasks before training: only with a trained person directly supervising, and trained within 90 days.","cite":"49 CFR 171.8; 172.704"},{"id":"L3","title":"The 9 hazard classes","minutes":5,"body":["Every hazmat fits a class. Some classes split into divisions, written with a decimal, like 2.3 or 4.3. [173.2]","Class 1 Explosives (1.1 to 1.6). Class 2 Gases: 2.1 flammable, 2.2 non-flammable compressed, 2.3 poisonous. Class 3 Flammable and combustible liquids.","Class 4: 4.1 flammable solid, 4.2 spontaneously combustible, 4.3 dangerous when wet. Class 5: 5.1 oxidizer, 5.2 organic peroxide.","Class 6: 6.1 poisonous materials, 6.2 infectious substances. Class 7 Radioactive. Class 8 Corrosive. Class 9 Miscellaneous.","Packing groups show how dangerous: PG I great, PG II medium, PG III minor. [172.101(f)]"],"remember":"The class or division number is printed on the label or placard. A 4-digit number on a placard or orange panel is the ID number, not the class.","cite":"49 CFR 173.2; 172.101(f)"},{"id":"L4","title":"Placards: when the truck needs them","minutes":6,"body":["Table 1 materials need placards in ANY amount: 1.1, 1.2, 1.3, 2.3 (POISON GAS), 4.3 (DANGEROUS WHEN WET), 5.2 Type B temperature controlled, 6.1 poisonous by inhalation, and Class 7 with a Yellow III label. [172.504(e)]","Table 2 materials (most others, such as Class 3 FLAMMABLE, Class 8 CORROSIVE, 5.1 OXIDIZER, 6.1 POISON) moved by highway or rail in non-bulk packages need placards once the vehicle carries 1,001 lb (454 kg) or more aggregate gross weight of Table 2 materials. [172.504(c)]","Gross weight means the package plus what is in it. Add the drum or container weight. Class 9 is a Table 2 material, so its weight counts toward the 1,001 lb.","Bulk packagings (and a few special materials) never get the 1,001 lb break. [172.504(c)]","Mixed Table 2 load: you may use one DANGEROUS placard instead of each class placard, but any one category that reaches 2,205 lb (1,000 kg) loaded at one facility needs its own placard. [172.504(b)]","Class 9: a CLASS 9 placard is not required in domestic transportation, but bulk Class 9 still needs its ID number shown. [172.504(f)(9)]","Combustible liquid in non-bulk packages needs no placard and does not count toward the 1,001 lb. [172.500(b)(5)]","Placards go on each side and each end. [172.504(a)]"],"remember":"Table 1 = any amount. Table 2 = 1,001 lb or more gross weight. Not sure? Ask before the truck leaves.","cite":"49 CFR 172.500(b)(5); 172.504"},{"id":"L5","title":"Reading a shipping paper","minutes":5,"body":["The basic description is four items, in this order, with nothing else between them: ID number, proper shipping name, hazard class or division, packing group. [172.202(b)]","Example from the rule: UN2744, Cyclobutyl chloroformate, 6.1, (8, 3), PG II. The numbers in parentheses are subsidiary hazards. [172.202(b)]","The four items stay in that order. RQ (reportable quantity) goes before or after them, like RQ, UN1090, Waste acetone, 3, PG II. Some required names go in parentheses with the description; your lead will show you. [172.203(c)]","The paper also shows the total quantity with its unit, like 55 gal or 400 lb. [172.202(a)(5)]","There must be an emergency response phone number on it. [172.604]","For hazardous waste, the Uniform Hazardous Waste Manifest is the shipping paper when it has all the DOT information. [172.205(h)]"],"remember":"ID, name, class, PG, always in that order. RQ goes before or after.","cite":"49 CFR 172.202; 172.203(c); 172.205(h); 172.604"},{"id":"L6","title":"When the load does not match the manifest","minutes":5,"body":["Quantity: bulk waste off by more than 10 percent in weight, or batch waste (drums, totes) off by ANY piece count. One drum short in a truckload counts. [40 CFR 264.72(b)]","Type: an obvious difference found by looking or by testing, like waste solvent where waste acid was listed. Wrong waste is also a safety problem: it may not be compatible with what it is stored next to. [264.72(b)]","Rejected waste and container residues over the empty limit are discrepancies too. [264.72(a)]","The discrepancy gets noted on the manifest when it is signed. [264.71(a)(2)(ii)]","The facility tries to reconcile it with the generator or transporter. If it is not settled within 20 days of receiving the waste, the facility must immediately send a letter describing it to the regulator and submit a Discrepancy Report to the EPA e-Manifest system. [264.72(c)]","Your job as a new hire: count, look, compare, and tell your lead right away. Do not open or move a suspect container, and do not fix the paperwork yourself."],"remember":"Wrong count or wrong waste: stop and tell your lead.","cite":"40 CFR 264.71(a)(2)(ii); 264.72"},{"id":"L7","title":"Using the ERG","minutes":5,"body":["The Emergency Response Guidebook (ERG) is for the first minutes of a hazmat incident in transportation. Inside the facility, the site emergency plan and the SDS come first.","Yellow pages: look up by the 4-digit ID number. Blue pages: look up by the material's name. Both send you to a guide number.","Orange pages: the guide itself. Potential hazards, public safety, fire, spill or leak, and first aid.","Entries highlighted in green: if there is NO fire, use the green pages for the initial isolation and protective action distances, and also read the orange guide. If a fire IS involved, use the orange guide's evacuation distances, and still protect people downwind using the green table.","Also call the emergency response phone number on the shipping paper for help with that product."],"remember":"Yellow = number, blue = name, orange = what to do, green = how far back. Fire: orange guide evacuation, plus green table downwind.","cite":"ERG 2024 (PHMSA)"},{"id":"L8","title":"Spill at the facility: the first minutes","minutes":6,"body":["This lesson is not your site emergency plan. Learn your own plan, alarm, route and assembly point. The plan says who responds. [29 CFR 1910.120(p)(8)]","Stop. Do not walk into it. Warn people. Sound the facility alarm or call it in the way your plan says.","Get out by your evacuation route to your assembly point. Outdoors, go upwind, uphill and upstream.","Someone down in the spill? Do not go in after them. Rescue is for trained responders with the right breathing protection. Call 911.","Only read a label or marking if you can do it from a safe distance. If you cannot, treat it as unknown. Never walk up to a leak to read it.","Tell your supervisor or the emergency coordinator: location, what you saw, how much, injuries, still leaking or not, and the time.","If you are not on the trained response team, you do not try to stop, clean or treat the spill. Water, absorbent and neutralizers are the trained responders' call. [1910.120(p)(8)(i), (iii)(A); site emergency plan]"],"remember":"Stop, warn, alarm, get out, report. Do not be a hero.","cite":"29 CFR 1910.120(p)(8); site emergency plan"},{"id":"L9","title":"Who gets called after a transport incident","minutes":5,"body":["On the road, people come first: stop, get yourself and others clear, upwind and uphill, keep people back, and call 911 for any fire, injury or danger. The reporting calls below come after that.","National Response Center: 800-424-8802. [171.15(a)]","DOT phone report as soon as practical, and no later than 12 hours, when because of the hazmat a person is killed, a person is admitted to a hospital, the public is evacuated 1 hour or more, or a major transportation artery or facility is closed 1 hour or more (plus other listed cases). This covers loading, unloading and temporary storage, like a spill at the dock while the driver is still there or doing the unloading. If the carrier has left, it may be a facility spill instead; your lead decides which reports apply. [171.15(a), (b); 171.1(c)(2) to (c)(4), (d)(2)]","The call is made by whoever is in physical possession of the hazmat, normally the carrier. If you are the driver and your company cannot be reached right away, you make the call. [171.15(a)]","EPA requires calling the NRC immediately for a release of a hazardous substance at or over its reportable quantity (RQ). If it might be, call; do not wait to be sure, and do not wait for the 12 hour DOT limit. [40 CFR 302.6(a)]","A discharge of any amount of hazardous waste in transport also needs a written DOT Form 5800.1 within 30 days. Your company files it. [171.16(a)(2)]","Indiana: a reportable spill goes to IDEM as soon as possible, and within 2 hours of discovery. IDEM spill line 888-233-7745 (toll free in Indiana) or 317-233-7745. [327 IAC 2-6.1-7]","Always tell your supervisor right away, with the times written down."],"remember":"People first: get clear and call 911. Then NRC 800-424-8802 and IDEM 888-233-7745. Write the time down.","cite":"49 CFR 171.1; 171.15; 171.16(a)(2); 40 CFR 302.6; 327 IAC 2-6.1-7"},{"id":"L10","title":"HAZWOPER at a waste facility","minutes":4,"body":["OSHA's HAZWOPER rule covers workers at hazardous waste treatment, storage and disposal (TSD) facilities. [29 CFR 1910.120(a)(1)(iv), (p)]","For employees exposed to health hazards or hazardous substances at TSD operations, initial training is 24 hours and refresher training is 8 hours every year. [1910.120(p)(7)(i)]","Emergency response training for the site's response team is separate from that. [1910.120(p)(8)(iii)]","HAZWOPER and DOT hazmat training are different rules. HAZWOPER can count toward DOT training only for the parts it actually covers. [49 CFR 172.704(b)]"],"remember":"Exposed at a TSD: 24 hours to start, 8 hours every year after.","cite":"29 CFR 1910.120(p); 49 CFR 172.704(b)"},{"id":"L11","title":"Keeping incompatible waste apart","minutes":4,"body":["Some wastes react if they mix: heat, fire, toxic gas. Storage has its own rules, and trucks follow the DOT segregation table, which your lead checks.","In storage: acids away from bases, oxidizers away from flammables, cyanides away from acids, and water-reactive material kept dry. [40 CFR 264.177(a), (c); Part 264 Appendix V]","On a truck: cyanides may not be stored, loaded and transported with acids if mixing would make hydrogen cyanide. A narrow lab-pack exception exists; your lead makes that call. [49 CFR 177.848(c); 173.12(e)]","Never put waste into a container that held something incompatible unless it was cleaned first. [264.177(b)]","Not sure two things can go together? Stop and ask before you move them."],"remember":"In storage: acids from bases, oxidizers from flammables, cyanides from acids, water-reactives dry.","cite":"40 CFR 264.177; Part 264 Appendix V; 49 CFR 177.848(c); 173.12(e)"},{"id":"L12","title":"If you drive a hazmat load","minutes":4,"body":["Incident on the road: people first. Get clear, upwind and uphill, keep people back, and call 911 for any fire, injury or danger. Then make the report calls (Lesson 9).","Shipping paper or manifest: at the wheel, within your reach while belted, and either visible to someone getting in the cab or in the driver's door pouch. Away from the wheel: in the door pouch or on the driver's seat. [49 CFR 177.817(e)(2)]","Drivers also get training on Parts 390 to 397 and safe vehicle operation, on top of hazmat training. [177.816]","If your company cannot be reached right away, you may be the one who calls the NRC. [171.15(a)]","Check placards before you leave: right ones, each side and each end. [172.504(a)]"],"remember":"Papers within reach. Placards right. Know your numbers.","cite":"49 CFR 171.15(a); 172.504(a); 177.816; 177.817(e)(2)"}],"flashcards":[{"front":"Division 2.3","back":"Poisonous gas. Placard: POISON GAS. Table 1, any amount.","cite":"173.2; 172.504"},{"front":"Division 4.3","back":"Dangerous when wet. Placard: DANGEROUS WHEN WET. Table 1, any amount.","cite":"173.2; 172.504"},{"front":"Class 3","back":"Flammable and combustible liquids. Flammable: FLAMMABLE placard (Table 2). Combustible: COMBUSTIBLE placard, and none in non-bulk packages.","cite":"173.2; 172.504; 172.500(b)(5)"},{"front":"Class 8","back":"Corrosive material. Placard: CORROSIVE (Table 2).","cite":"173.2; 172.504"},{"front":"Division 5.1","back":"Oxidizer. Placard: OXIDIZER (Table 2).","cite":"173.2; 172.504"},{"front":"Division 5.2","back":"Organic peroxide. Type B temperature controlled is Table 1; others Table 2.","cite":"173.2; 172.504"},{"front":"Division 6.1","back":"Poisonous material. Poisonous by inhalation: POISON INHALATION HAZARD (Table 1). Others: POISON (Table 2).","cite":"173.2; 172.504"},{"front":"Division 6.2","back":"Infectious substance. Table 2 placard: NONE.","cite":"173.2; 172.504"},{"front":"Division 4.1","back":"Flammable solid. Placard: FLAMMABLE SOLID (Table 2).","cite":"173.2; 172.504"},{"front":"Division 4.2","back":"Spontaneously combustible. Placard: SPONTANEOUSLY COMBUSTIBLE (Table 2).","cite":"173.2; 172.504"},{"front":"Division 2.1","back":"Flammable gas. Placard: FLAMMABLE GAS (Table 2).","cite":"173.2; 172.504"},{"front":"Division 2.2","back":"Non-flammable compressed gas. Placard: NON-FLAMMABLE GAS (Table 2).","cite":"173.2; 172.504"},{"front":"Class 7","back":"Radioactive. Yellow III label means Table 1: RADIOACTIVE placard in any amount.","cite":"173.2; 172.504"},{"front":"Class 9","back":"Miscellaneous. Table 2, so its weight counts toward 1,001 lb. CLASS 9 placard not required domestic; bulk still needs the ID number.","cite":"173.2; 172.504(c), (f)(9)"},{"front":"Class 1","back":"Explosives, divisions 1.1 to 1.6. 1.1, 1.2, 1.3 are Table 1 (any amount).","cite":"173.2; 172.504"},{"front":"Packing Group I, II, III","back":"Degree of danger: great, medium, minor.","cite":"172.101(f)"},{"front":"Table 2 placard weight","back":"1,001 lb (454 kg) or more aggregate GROSS weight (packages included) of Table 2 materials, highway or rail, non-bulk.","cite":"172.504(c)"},{"front":"DANGEROUS placard","back":"May replace class placards on a mixed non-bulk Table 2 load, unless one category reaches 2,205 lb loaded at one facility.","cite":"172.504(b)"},{"front":"Shipping paper order","back":"ID number, proper shipping name, class or division, packing group, in that order. RQ goes before or after.","cite":"172.202(b); 172.203(c)(2)"},{"front":"ERG yellow pages","back":"Look up by 4-digit ID number.","cite":"ERG 2024"},{"front":"ERG blue pages","back":"Look up by material name.","cite":"ERG 2024"},{"front":"ERG orange pages","back":"The guide: what to do (hazards, public safety, fire, spill, first aid).","cite":"ERG 2024"},{"front":"ERG green pages","back":"Distances for green-highlighted entries. Fire involved: use the orange guide evacuation distances and still protect downwind with the green table.","cite":"ERG 2024"},{"front":"NRC phone","back":"800-424-8802. Release at or over the RQ: call immediately (EPA). DOT incidents: as soon as practical, no later than 12 hours.","cite":"171.15(a); 40 CFR 302.6"},{"front":"IDEM spill line","back":"888-233-7745 (toll free in Indiana) or 317-233-7745. Report as soon as possible, within 2 hours of discovery.","cite":"327 IAC 2-6.1-7"},{"front":"DOT hazmat refresher","back":"At least once every 3 years.","cite":"172.704(c)(2)"},{"front":"New hire DOT hazmat training","back":"Within 90 days, doing those tasks only under direct supervision until done.","cite":"172.704(c)(1)"},{"front":"HAZWOPER at a TSD","back":"Employees exposed to hazardous substances: 24 hours initial, 8 hours refresher every year.","cite":"1910.120(p)(7)(i)"},{"front":"Batch waste discrepancy","back":"Any variation in piece count. One drum in a truckload counts.","cite":"40 CFR 264.72(b)"},{"front":"Cyanides and acids","back":"Not together on a truck if mixing would make hydrogen cyanide (narrow lab-pack exception). Kept apart in storage.","cite":"177.848(c); 173.12(e); 40 CFR Part 264 App. V"}],"scenarios":[{"id":"S1","q":"A van carries 600 lb of Class 8 waste and 500 lb of Class 3 waste in drums (gross weight, non-bulk). Does it need placards?","options":["No, because each class has to reach 1,001 lb on its own before it needs one","Yes, the Table 2 total is 1,100 lb: CORROSIVE and FLAMMABLE, or DANGEROUS","Yes, but only CORROSIVE, because Class 8 is the heavier part of the load","No placards are needed for drums of waste"],"answer":1,"why":"Both are Table 2. The 1,001 lb line is the aggregate gross weight of all Table 2 materials on the vehicle: 600 plus 500 is 1,100 lb. A mixed Table 2 load may use one DANGEROUS placard since neither category reached 2,205 lb loaded at one facility.","cite":"172.504(b), (c)"},{"id":"S2","q":"One 55-gallon drum of a Division 4.3 dangerous when wet waste, about 400 lb, goes on a truck. Placard?","options":["No, because 400 lb is under the 1,001 lb Table 2 line","Yes, because Division 4.3 is Table 1: placard in any amount","Yes, but one DANGEROUS placard covers it since it is a single drum","No, because the label on the drum is enough for non-bulk"],"answer":1,"why":"Division 4.3 is a Table 1 material. Table 1 materials need placards in any quantity.","cite":"172.504(e) Table 1"},{"id":"S3","q":"A regular drum of cyanide waste and a drum of waste acid need to go out. Can they ride on the same trailer if you put them at opposite ends?","options":["Yes, because opposite ends of the trailer keep them far enough apart to be safe","Yes, if your lead says both drums are sealed tight and labeled correctly","No, because mixing them can make hydrogen cyanide gas; ask your lead","No, unless the plan puts them in separate corners with a pallet between"],"answer":2,"why":"Cyanides may not be stored, loaded and transported with acids when mixing would make hydrogen cyanide, and with acids it usually would. Distance does not fix it for regular drums. Only a narrow lab-pack exception exists, and your lead makes that call.","cite":"177.848(c); 173.12(e)"},{"id":"S4","q":"A truck arrives. The manifest says 20 drums. You count 19. What do you do?","options":["Sign it, because a one drum difference on a full truck of drums is normal","Tell your lead now, because any piece count difference is a discrepancy","Tell your lead only if the waste is bulk, because drum counts do not matter here","Correct the manifest to 19 yourself, then report it to your lead"],"answer":1,"why":"For batch waste, any variation in piece count is a significant discrepancy, such as one drum in a truckload. It gets noted on the manifest and reconciled. If not settled in 20 days, the facility reports it to EPA.","cite":"40 CFR 264.71(a)(2)(ii); 264.72(b), (c)"},{"id":"S5","q":"You start Monday in the shipping office, filling out shipping papers. You have not had DOT hazmat training yet. Under the DOT rule, what can you do?","options":["Nothing at all, because DOT bars every hazmat task until your training is finished","Only with a trained hazmat employee directly supervising, until trained (90 days max)","The work on your own, because new hazmat employees get 90 days to train","Only filing and copying, because new hires may not handle any shipping papers"],"answer":1,"why":"Under DOT, a new hazmat employee may perform those functions before training only under the direct supervision of a properly trained and knowledgeable hazmat employee, and must finish within 90 days. Work with exposure on the dock has its own site training rules that come first (Lesson 1).","cite":"172.704(c)(1)"},{"id":"S6","q":"Which shipping paper line has the four basic items in the right order?","options":["RQ, Waste acetone, UN1090, 3, PG II","RQ, UN1090, Waste acetone, 3, PG II","UN1090, 3, Waste acetone, PG II","RQ, UN1090, 3, PG II, Waste acetone"],"answer":1,"why":"The four items go ID number, proper shipping name, class, packing group, with nothing between them. RQ is allowed before (or after) the description.","cite":"172.202(b); 172.203(c)(2)"},{"id":"S7","q":"A domestic load of Class 9 hazardous waste in drums, nothing else. Does it need a CLASS 9 placard?","options":["Yes, because Class 9 hazardous waste always needs its own CLASS 9 placard","No, because a CLASS 9 placard is not required in domestic transport","Yes, once the drums reach 1,001 lb, because Class 9 is a Table 2 material","No, because Class 9 is not regulated as hazmat at all"],"answer":1,"why":"A CLASS 9 placard is not required for domestic transportation, even over 1,001 lb. Bulk Class 9 still needs its ID number shown. Class 9 weight does count toward the 1,001 lb when other Table 2 materials are on the load.","cite":"172.504(f)(9)"},{"id":"S8","q":"Your DOT hazmat training was done on March 10, 2025. When is your refresher due?","options":["By March 10, 2026","By March 10, 2027","By March 10, 2028","When the rules change"],"answer":2,"why":"Hazmat employees must get the training at least once every three years.","cite":"172.704(c)(2)"},{"id":"S9","q":"You find a leaking drum and a coworker on the ground next to it, not moving. What do you do first?","options":["Go in fast and pull him out, because every second counts when someone is down","Stay back, warn people, sound the alarm; rescue is for trained responders","Warn people, then grab the spill kit and stop the leak, because that protects him","Warn people, then hold your breath and go in for a quick look at him first"],"answer":1,"why":"Do not go in after someone in a release. Rescue is for trained responders with the right breathing protection. Stay back, warn people, and call it in per your site plan.","cite":"Site emergency plan; 29 CFR 1910.120(p)(8)"},{"id":"S10","q":"You are not on the spill response team. You find an unknown liquid leaking from a tote. What is your job?","options":["Warn people, then plug the leak with a rag to stop the flow","Stay back, warn people and report it, because control is for the trained team","Put absorbent on it per the plan, because keeping it from spreading is safe","Walk up and read the label, because the team will need to know what it is"],"answer":1,"why":"If you are not trained to respond, you do not try to control the release. Treat it as unknown, stay back, and report it.","cite":"29 CFR 1910.120(p)(8)(i), (iii)(A); site emergency plan"},{"id":"S11","q":"On the road, you have a 4-digit ID number from a placard. Where do you look in the ERG?","options":["Blue pages, because those are listed by number and name","Yellow pages, because they are in number order","Green pages, because they come first","Orange pages, because they are the guides"],"answer":1,"why":"Yellow pages are in ID number order. Blue pages are by name. Both point to an orange guide page.","cite":"ERG 2024"},{"id":"S12","q":"A new hire at the waste facility will be exposed to hazardous substances. How long is the initial HAZWOPER training at a TSD?","options":["4 hours","8 hours","16 hours","24 hours"],"answer":3,"why":"For employees exposed at TSD operations, initial training is 24 hours, with an 8 hour refresher every year.","cite":"1910.120(p)(7)(i)"},{"id":"S13","q":"A drum on the receiving dock is labeled waste acid, but the paperwork says waste solvent. What do you do?","options":["Tell your lead, then store it with the solvents, because the manifest is the legal record","Leave it in place and tell your lead, because it is a type discrepancy","Store it with the acids, because the drum label is what counts","Relabel it to match the paperwork, then report it to your lead"],"answer":1,"why":"That is a type discrepancy. It can also put incompatible waste together. Stop and tell your lead.","cite":"40 CFR 264.72(b); 264.177"},{"id":"S14","q":"Your truck spills hazardous waste on the highway. Everyone is clear, 911 has been called, and dispatch is not answering. If a reporting trigger is met, who has to make the NRC call?","options":["Nobody, because a highway spill with no injuries never has to be reported to anyone","Whoever has the load: you, if your company cannot be reached right away","Only the shipper, because the shipper prepared the hazardous waste and the papers","The police officers who respond, because they call the NRC for every spill"],"answer":1,"why":"The 171.15 phone report is made by whoever is in physical possession of the hazmat, normally the carrier. If your company cannot be reached right away, you call. If the release may be at or over the RQ, EPA requires calling the NRC immediately. Also call IDEM within 2 hours for a reportable Indiana spill, and a written 5800.1 is due within 30 days for any hazardous waste discharge.","cite":"171.15(a); 171.16(a)(2); 40 CFR 302.6; 327 IAC 2-6.1-7"}],"drills":[{"id":"D1","title":"Drum leaking on the dock","steps":[{"q":"Liquid is pooling under a drum on the receiving dock. First move?","options":["Tip the drum upright, because that stops the leak fastest","Stop, stay out of it and warn people, because you do not know what it is","Warn people, then hose it toward the drain, because that keeps people from slipping"],"answer":1,"why":"Do not walk into it. Warn people."},{"q":"A drum on the dock is leaking. From a safe distance you cannot read its label. What now?","options":["Warn people, then walk up close for a quick look at the label","Treat it as unknown and stay back, because getting close is the danger","Smell it from a few feet away, because the odor tells you what it is"],"answer":1,"why":"Only read labels from a safe distance. If you cannot, treat it as unknown."},{"q":"A drum on the dock is leaking. Who do you call?","options":["Nobody yet, because the plan says small leaks can wait for the end of the shift","Call it in right away the way your site plan says, so responders come","The customer who sent it, because they know exactly what is in that drum"],"answer":1,"why":"Call it in the way your site plan says, right away. Give location, what you saw, how much, injuries, and whether it is still leaking. Learn your site's numbers on day one."},{"q":"You just called in a leaking drum. What do you write down?","options":["Nothing, because the coordinator writes the report later","The time you found it and what you saw, because reporting clocks start","Only the drum number, because that is all the report needs"],"answer":1,"why":"Reporting clocks start right away. Times matter."}]},{"id":"D2","title":"Spill with a strong smell","steps":[{"q":"Inside the building there is a strong chemical smell, and a coworker near a spill is coughing. First move?","options":["Warn people, then help him clean it up fast before it gets worse","Warn people, sound the alarm and get out by your route; the air may be toxic","Set up a fan to move the fumes out, then keep working"],"answer":1,"why":"Get people out by the evacuation route to the assembly point. Help those who can walk get out, without going into the spill or the smell area."},{"q":"A coworker collapses in a spill area with a strong chemical smell. What now?","options":["Warn people, then run in and pull him out, because he cannot breathe in there","Stay out and call 911, because rescue needs breathing protection","Wait a few minutes outside, because he may come around on his own"],"answer":1,"why":"Do not go in after someone. Rescue is only for trained responders with the right breathing protection."},{"q":"There is a chemical spill and you are not on the response team. Water or absorbent on it?","options":["Water, because diluting a spill always makes it safer for the team","Neither, because trained responders decide how to control it","Absorbent, because it works on any spill"],"answer":1,"why":"Control and cleanup are for trained responders. Water reacts with some materials, and combustible absorbent is wrong for oxidizers."}]},{"id":"D3","title":"Truck about to leave","steps":[{"q":"A truck has 600 lb of Class 3 and 400 lb of Class 8 waste in drums (gross weight, non-bulk), nothing else. Placards required?","options":["None required, because the Table 2 total is 1,000 lb, under 1,001","FLAMMABLE and CORROSIVE, since both classes are on it","DANGEROUS, because it is a mixed load of two different classes"],"answer":0,"why":"Table 2 placards start at 1,001 lb aggregate gross weight. 600 plus 400 is 1,000 lb, so placards are not required (they may still be displayed). Check the weights are gross, packaging included. If the total is close or any weight is a guess, ask your lead before the truck leaves."},{"q":"Where do placards go on a truck that needs them?","options":["Front and back only, because those are what other drivers see","Each side and each end, because the rule covers all four","On the back door only"],"answer":1,"why":"Each side and each end of the vehicle."},{"q":"Where does the driver keep the hazmat manifest while driving?","options":["In the trailer with the load, because it belongs with the waste","Within reach while belted, and visible or in the door pouch","Back at the yard office with the rest of the paperwork"],"answer":1,"why":"Within reach while belted, and visible to someone entering the cab or in the driver's door pouch."}]}]}</script>
+<script>
+(function(){
+"use strict";
+var C = JSON.parse(document.getElementById("content").textContent);
+var PREFIX = "loadready.v2.";
+var saveWarned = false;
+function toast(msg){ if(saveWarned) return; saveWarned = true; var w = document.createElement("div"); w.className = "savewarn"; w.setAttribute("role", "alert"); w.textContent = msg; document.body.appendChild(w); setTimeout(function(){ if(w.parentNode) w.parentNode.removeChild(w); saveWarned = false; }, 6000); }
+function sget(k){ try { return window.localStorage.getItem(PREFIX + k); } catch(e){ return null; } }
+function sset(k, v){
+  try { window.localStorage.setItem(PREFIX + k, v); return true; }
+  catch(e){ if(storageOk) toast("Could not save on this device (storage is full or blocked). Your progress may not be kept."); return false; }
+}
+function isObj(o){ return o !== null && typeof o === "object" && !Array.isArray(o); }
+function jget(k){ var v = sget(k); if(v === null) return {}; try { var o = JSON.parse(v); return isObj(o) ? o : {}; } catch(e){ return {}; } }
+function jset(k, o){ return sset(k, JSON.stringify(o)); }
+var storageOk = true;
+storageOk = (function(){ try { window.localStorage.setItem(PREFIX + "probe", "1"); return window.localStorage.getItem(PREFIX + "probe") === "1"; } catch(e){ return false; } })();
+
+/* License key rule: XXXX-XXXX-XXXX over 0-9 and A-Z (0-9 = 0-9, A=10 to Z=35); the first 11 characters, each times its position 1 to 11, summed, mod 36, must equal the 12th character. Case-insensitive; spaces, tabs, line breaks and dashes ignored. */
+/* One explicit edge strip, identical in the Android build (License.clean), so both accept the same names and keys. */
+var EDGE_RE = /^[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF\u001C-\u001F]+|[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF\u001C-\u001F]+$/g;
+function clean(s){ return (typeof s === "string" ? s : "").replace(EDGE_RE, ""); }
+function keyValid(raw){
+  if(typeof raw !== "string") return false;
+  var s = clean(raw).toUpperCase().replace(/[ \t\r\n-]/g, "");
+  if(!/^[0-9A-Z]{12}$/.test(s)) return false;
+  var sum = 0;
+  for(var i = 0; i < 11; i++){ sum += parseInt(s.charAt(i), 36) * (i + 1); }
+  return (sum % 36) === parseInt(s.charAt(11), 36);
+}
+function licensee(){ return clean(sget("licName")); }
+function licensed(){ return keyValid(sget("licKey") || "") && licensee().length > 0; }
+function refreshBanner(){ document.getElementById("licBanner").style.display = licensed() ? "none" : "block"; }
+
+/* P.lessons: id to date. P.quiz: id to {right,date} for the latest practice try. P.missed: ids to review. P.final: {right,total,date} for the last final check (first answer only, no retries). */
+var P;
+function load(){ P = { lessons: jget("lessons"), quiz: jget("quiz"), missed: jget("missed"), final: jget("final") }; }
+load();
+function lessonDone(id){ var v = P.lessons[id]; return realDate(v) ? v : null; }
+function quizRight(id){ var r = P.quiz[id]; return isObj(r) && r.right === true; }
+function quizTried(id){ return isObj(P.quiz[id]); }
+var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function realDate(s){ if(typeof s !== "string" || !DATE_RE.test(s)) return false; var y = +s.slice(0,4), m = +s.slice(5,7), d = +s.slice(8,10); var t = new Date(y, m - 1, d); return y >= 2000 && y <= 2100 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d && t.getTime() <= Date.now() + 86400000; }
+function intOk(n){ return typeof n === "number" && Math.floor(n) === n && n >= 0 && n <= 9999; }
+/* P.final: {right,total,date} latest attempt, {firstRight,firstDate} first attempt, attempts count */
+function finalOk(){ var f = P.final; return isObj(f) && intOk(f.right) && intOk(f.total) && f.total > 0 && f.right <= f.total && f.total <= 500 && realDate(f.date) && intOk(f.attempts) && f.attempts >= 1 && intOk(f.firstRight) && f.firstRight <= f.total && realDate(f.firstDate); }
+function finalText(){ var f = P.final; return f.attempts === 1 ? f.right + ' of ' + f.total + ' on ' + f.date + ' (1 attempt)' : 'first attempt ' + f.firstRight + ' of ' + f.total + ' on ' + f.firstDate + '; latest ' + f.right + ' of ' + f.total + ' on ' + f.date + ' (' + f.attempts + ' attempts)'; }
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function cited(s){ return esc(s).replace(/\[([^\]]+)\]/g, '<span class="cite">($1)</span>'); }
+var CLOCK_MSG = "Check the date and time on this device. Progress cannot be recorded until it is right.";
+function clockOk(){ return realDate(today()); }
+function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function shuffled(n){ var a = []; for(var i = 0; i < n; i++) a.push(i); for(var j = n - 1; j > 0; j--){ var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+function setTheme(){ var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", document.documentElement.classList.contains("night") ? "#0d0d0d" : "#ffffff"); }
+
+var main = document.getElementById("main"), titleEl = document.getElementById("title"), backBtn = document.getElementById("backBtn");
+var stack = [];
+function same(a, b){ return a && b && a[0] === b[0] && a[1] === b[1]; }
+function focusH(){ var h = main.querySelector("h2"); if(h){ h.setAttribute("tabindex", "-1"); try { h.focus({preventScroll:true}); } catch(e){} } }
+function render(){ var t = stack[stack.length - 1]; backBtn.hidden = stack.length <= 1; window.scrollTo(0, 0); VIEWS[t[0]](t[1]); var h = main.querySelector("h2"); if(h){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll:true}); } }
+function show(name, arg){
+  var t = [name, arg];
+  if(stack.length > 1 && same(t, stack[stack.length - 2])){ history.back(); return; }
+  stack.push(t);
+  try { history.pushState({d: stack.length}, ""); } catch(e){}
+  render();
+}
+window.addEventListener("popstate", function(e){ var d = (e.state && typeof e.state.d === "number") ? e.state.d : 1; if(d < 1) d = 1; if(stack.length > d){ while(stack.length > d) stack.pop(); render(); } else if(d > stack.length){ try { history.go(-(d - stack.length)); } catch(err){} } });
+/* Another tab or window changed the saved data: reload it so this one never writes old data back. */
+window.addEventListener("storage", function(e){
+  if(e.key !== null && String(e.key).indexOf(PREFIX) !== 0) return;
+  load(); refreshBanner();
+  var t = stack[stack.length - 1];
+  if(t && ["home", "lessons", "scenarios", "drills", "progress"].indexOf(t[0]) >= 0) render();
+});
+var lastBack = 0;
+backBtn.addEventListener("click", function(){ var now = Date.now(); if(now - lastBack < 450) return; lastBack = now; if(stack.length > 1) history.back(); });
+function nightLabel(){ var on = document.documentElement.classList.contains("night"), b = document.getElementById("nightBtn"); b.textContent = on ? "Day" : "Night"; }
+document.getElementById("nightBtn").addEventListener("click", function(){
+  var on = document.documentElement.classList.toggle("night"); sset("night", on ? "1" : "0"); setTheme(); nightLabel();
+});
+if(sget("night") === "1") document.documentElement.classList.add("night");
+setTheme(); nightLabel();
+
+function nextLesson(){ for(var i = 0; i < C.lessons.length; i++){ if(!lessonDone(C.lessons[i].id)) return C.lessons[i]; } return null; }
+function doneCount(){ return C.lessons.filter(function(l){ return lessonDone(l.id); }).length; }
+function rightCount(){ return C.scenarios.filter(function(s){ return quizRight(s.id); }).length; }
+function siteBox(){
+  var num = clean(sget("siteNum")), who = clean(sget("siteWho"));
+  if(!num && !who) return '<div class="site"><b>Your site emergency contacts</b>Not entered yet. Ask your supervisor for the site emergency number and the emergency coordinator, and enter them in Setup.</div>';
+  return '<div class="site"><b>Your site emergency contacts</b>' + (num ? 'Emergency number: ' + esc(num) + '<br>' : '') + (who ? 'Emergency coordinator: ' + esc(who) : '') + '</div>';
+}
+
+/* Renders one question with shuffled options. onPick(correct) is called once. */
+function askQuestion(box, q, onPick, quiet){
+  var order = shuffled(q.options.length), shownAt = Date.now();
+  box.innerHTML = '<p><b>' + esc(q.q) + '</b></p>' + order.map(function(k){ return '<button class="opt" data-k="' + k + '">' + esc(q.options[k]) + '</button>'; }).join("") + '<div class="qfb"></div>';
+  var done = false, qp = box.querySelector("p");
+  qp.setAttribute("tabindex", "-1"); try { qp.focus({preventScroll:true}); } catch(e){}
+  Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(b){
+    b.addEventListener("click", function(){
+      if(done || Date.now() - shownAt < 450) return; done = true;
+      var k = +b.getAttribute("data-k"), ok = k === q.answer;
+      Array.prototype.forEach.call(box.querySelectorAll(".opt"), function(x){
+        x.disabled = true; var xk = +x.getAttribute("data-k");
+        if(quiet){ if(xk === k){ x.classList.add("picked"); x.insertAdjacentHTML("beforeend", '<span class="mark">Your answer</span>'); } return; }
+        if(xk === q.answer){ x.classList.add("right"); x.insertAdjacentHTML("beforeend", '<span class="mark">Right answer</span>'); }
+        else if(xk === k){ x.classList.add("wrong"); x.insertAdjacentHTML("beforeend", '<span class="mark">Your answer</span>'); }
+      });
+      var fbEl = box.querySelector(".qfb");
+      onPick(ok, fbEl);
+      fbEl.setAttribute("tabindex", "-1"); fbEl.setAttribute("aria-live", "polite"); try { fbEl.focus({preventScroll:true}); } catch(e){}
+    });
+  });
+}
+
+var VIEWS = {
+home: function(){
+  titleEl.textContent = "Load Ready Trainer";
+  var nl = nextLesson(), done = doneCount();
+  var h = '<h2 class="vh">Home</h2>';
+  if(!storageOk) h += '<div class="warn"><b>Progress will not be saved.</b>This browser is blocking storage (private mode or a preview). The app still works, but progress and the license reset when you close it.</div>';
+  h += '<div class="card"><b>Today:</b> ' + (nl ? esc(nl.title) + ' <span class="cite">(' + nl.minutes + ' min)</span>' : 'All lessons done. Take the final check, then keep practicing.') +
+       '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(done * 100 / C.lessons.length) + '%"></i></div>' +
+       '<span class="cite">' + done + ' of ' + C.lessons.length + ' lessons done. Practice right: ' + rightCount() + ' of ' + C.scenarios.length + '. Final check: ' + (finalOk() ? esc(finalText()) : 'not taken') + '.</span>' +
+       (nl ? '<div><button class="btn primary" data-go="lesson" data-arg="' + nl.id + '">Start today\'s lesson</button></div>' : '') + '</div>';
+  h += '<div class="grp">Learn</div><div class="tiles">' +
+    '<button class="tile" data-go="lessons">Lessons<small>Short, one topic at a time</small></button>' +
+    '<button class="tile" data-go="flash">Flashcards<small>Classes, placards, ERG, key numbers</small></button></div>';
+  h += '<div class="grp">Practice</div><div class="tiles">' +
+    '<button class="tile" data-go="scenarios">What would you do?<small>Real situations, pick the answer</small></button>' +
+    '<button class="tile" data-go="drills">Spill and load drills<small>Step by step</small></button>' +
+    '<button class="tile" data-go="final">Final check<small>Every question once, answers shown only at the end</small></button></div>';
+  h += '<div class="grp">Records</div><div class="tiles">' +
+    '<button class="tile" data-go="progress">My progress<small>What is done, what to review</small></button>' +
+    '<button class="tile" data-go="signoff">Study record<small>Print for your trainer to review</small></button>' +
+    '<button class="tile" data-go="setup">Setup<small>Site emergency contacts, license, new trainee</small></button>' +
+    '<button class="tile" data-go="about">About and sources<small>Disclaimer, rules this is based on</small></button></div>';
+  main.innerHTML = h;
+},
+lessons: function(){
+  titleEl.textContent = "Lessons";
+  main.innerHTML = '<h2>Lessons</h2><div class="tiles">' + C.lessons.map(function(l, i){
+    var d = lessonDone(l.id);
+    return '<button class="tile' + (d ? ' done' : '') + '" data-go="lesson" data-arg="' + l.id + '">' + (i + 1) + '. ' + esc(l.title) + '<small>' + (d ? 'Done ' + esc(d) : l.minutes + ' min') + '</small></button>';
+  }).join("") + '</div>';
+},
+lesson: function(id){
+  var l = C.lessons.filter(function(x){ return x.id === id; })[0]; if(!l){ VIEWS.home(); return; }
+  var idx = C.lessons.indexOf(l);
+  titleEl.textContent = "Lesson " + (idx + 1);
+  var h = '<h2>' + esc(l.title) + '</h2>' + l.body.map(function(p){ return '<p>' + cited(p) + '</p>'; }).join("") +
+    (l.id === "L8" || l.id === "L9" ? siteBox() : '') +
+    '<div class="remember">' + esc(l.remember) + '</div><p class="cite">Source: ' + esc(l.cite) + '</p>';
+  h += '<button class="btn primary" id="markDone">' + (lessonDone(l.id) ? 'Done (' + esc(lessonDone(l.id)) + ')' : 'Mark lesson done') + '</button>';
+  if(idx + 1 < C.lessons.length) h += '<button class="btn" data-go="lesson" data-arg="' + C.lessons[idx + 1].id + '">Next lesson</button>';
+  main.innerHTML = h;
+  document.getElementById("markDone").addEventListener("click", function(){
+    load();
+    if(!lessonDone(l.id)){ if(!clockOk()){ toast(CLOCK_MSG); return; } P.lessons[l.id] = today(); jset("lessons", P.lessons); }
+    this.textContent = "Done (" + lessonDone(l.id) + ")";
+  });
+},
+flash: function(){
+  titleEl.textContent = "Flashcards";
+  var order = C.flashcards.map(function(_, i){ return i; });
+  var i = 0, flipped = false;
+  function draw(focusCard){
+    var f = C.flashcards[order[i]];
+    main.innerHTML = '<h2>Flashcards</h2><p class="cite">Card ' + (i + 1) + ' of ' + order.length + '. Tap the card to flip it.</p>' +
+      '<div class="card flash" id="fc" role="button" tabindex="0">' + (flipped ? esc(f.back) + '<div class="sub cite">' + esc(f.cite) + '</div>' : esc(f.front) + '<div class="sub cite">Tap to see the answer</div>') + '</div>' +
+      '<button class="btn" id="fPrev"' + (i === 0 ? ' disabled' : '') + '>Previous</button><button class="btn primary" id="fNext">' + (i + 1 < order.length ? 'Next' : 'Start over') + '</button><button class="btn" id="fShuf">Shuffle</button>';
+    var fc = document.getElementById("fc");
+    if(focusCard) fc.focus({preventScroll:true});
+    function flip(){ flipped = !flipped; draw(true); var cf = C.flashcards[order[i]]; document.getElementById("live").textContent = flipped ? "Answer: " + cf.back : "Question: " + cf.front; }
+    fc.addEventListener("click", flip);
+    fc.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } });
+    document.getElementById("fPrev").addEventListener("click", function(){ if(i > 0){ i--; flipped = false; draw(true); } document.getElementById("live").textContent = ""; });
+    document.getElementById("fNext").addEventListener("click", function(){ i = (i + 1) % order.length; flipped = false; draw(true); document.getElementById("live").textContent = ""; });
+    document.getElementById("fShuf").addEventListener("click", function(){ order = shuffled(order.length); i = 0; flipped = false; draw(true); document.getElementById("live").textContent = ""; });
+  }
+  draw(false);
+},
+scenarios: function(){
+  titleEl.textContent = "What would you do?";
+  var list = C.scenarios.slice().sort(function(a, b){ return (P.missed[b.id] ? 1 : 0) - (P.missed[a.id] ? 1 : 0); });
+  main.innerHTML = '<h2>What would you do?</h2><p class="cite">Practice. Ones you missed show first until you get them right. The final check is what goes on your study record.</p><div class="tiles">' + list.map(function(s){
+    return '<button class="tile' + (quizRight(s.id) ? ' done' : '') + '" data-go="scenario" data-arg="' + s.id + '">' + esc(s.q.length > 70 ? s.q.slice(0, 68) + '...' : s.q) +
+      '<small>' + (P.missed[s.id] ? 'Review this one' : quizTried(s.id) ? (quizRight(s.id) ? 'Got it right' : 'Missed') : 'Not tried') + '</small></button>';
+  }).join("") + '</div>';
+},
+scenario: function(id){
+  var s = C.scenarios.filter(function(x){ return x.id === id; })[0]; if(!s){ VIEWS.home(); return; }
+  titleEl.textContent = "Scenario";
+  main.innerHTML = '<h2 class="vh">Scenario</h2><div class="card" id="qbox"></div>';
+  function run(){
+    askQuestion(document.getElementById("qbox"), s, function(ok, fb){
+      load();
+      P.quiz[s.id] = { right: ok, date: today() };
+      if(ok) delete P.missed[s.id]; else P.missed[s.id] = 1;
+      jset("quiz", P.quiz); jset("missed", P.missed);
+      fb.innerHTML = '<p class="fb ' + (ok ? 'ok">Right.' : 'no">Not quite. The right answer is marked.') + '</p><p>' + esc(s.why) + '</p><p class="cite">Source: ' + esc(s.cite) + '</p>' +
+        '<button class="btn" id="again">Try it again</button><button class="btn primary" data-go="scenarios">Back to list</button>';
+      document.getElementById("again").addEventListener("click", run);
+    });
+  }
+  run();
+},
+drills: function(){
+  titleEl.textContent = "Drills";
+  main.innerHTML = '<h2>Spill and load drills</h2><div class="warn"><b>Practice only.</b>In a real event, follow your site emergency plan, the SDS and the ERG.</div><div class="tiles">' +
+    C.drills.map(function(d){ return '<button class="tile' + (quizRight(d.id) ? ' done' : '') + '" data-go="drill" data-arg="' + d.id + '">' + esc(d.title) + '<small>' + d.steps.length + ' steps' + (quizRight(d.id) ? ', done' : '') + '</small></button>'; }).join("") + '</div>';
+},
+drill: function(id){
+  var d = C.drills.filter(function(x){ return x.id === id; })[0]; if(!d){ VIEWS.home(); return; }
+  titleEl.textContent = "Drill";
+  var n = 0, right = 0;
+  function step(){
+    if(n >= d.steps.length){
+      main.innerHTML = '<h2>' + esc(d.title) + '</h2><div class="card"><p class="fb ' + (right === d.steps.length ? 'ok' : 'no') + '">' + right + ' of ' + d.steps.length + ' right.</p><button class="btn primary" id="redo">Run it again</button><button class="btn" data-go="drills">All drills</button></div>';
+      load(); P.quiz[d.id] = { right: right === d.steps.length, date: today() }; jset("quiz", P.quiz); focusH();
+      document.getElementById("redo").addEventListener("click", function(){ n = 0; right = 0; step(); });
+      return;
+    }
+    var st = d.steps[n];
+    window.scrollTo(0, 0);
+    main.innerHTML = '<h2>' + esc(d.title) + '</h2><p class="cite">Step ' + (n + 1) + ' of ' + d.steps.length + '</p><div class="card" id="qbox"></div>';
+    askQuestion(document.getElementById("qbox"), st, function(ok, fb){
+      if(ok) right++;
+      fb.innerHTML = '<p class="fb ' + (ok ? 'ok">Right.' : 'no">Not quite. The right answer is marked.') + '</p><p>' + esc(st.why) + '</p><button class="btn primary" id="nx">' + (n + 1 < d.steps.length ? 'Next step' : 'Finish') + '</button>';
+      var nx = document.getElementById("nx"), used = false;
+      nx.addEventListener("click", function(){ if(used) return; used = true; n++; step(); });
+    });
+  }
+  step();
+},
+final: function(){
+  titleEl.textContent = "Final check";
+  var items = C.scenarios.concat(C.drills.reduce(function(a, d){ return a.concat(d.steps); }, []));
+  var order = shuffled(items.length), n = 0, right = 0, missed = [];
+  main.innerHTML = '<h2>Final check</h2><p>' + items.length + ' questions in random order. Your first answer on each one counts. You will not see right or wrong until the end. Leaving partway through does not save a score.</p>' +
+    (finalOk() ? '<p class="cite">So far: ' + esc(finalText()) + '.</p>' : '') +
+    '<button class="btn primary" id="fstart">Start the final check</button>';
+  document.getElementById("fstart").addEventListener("click", next);
+  function next(){
+    if(n >= items.length){
+      load();
+      var f = finalOk() ? P.final : null, d = today(), ck = clockOk();
+      if(ck) P.final = { right: right, total: items.length, date: d, attempts: f ? Math.min(f.attempts + 1, 9999) : 1, firstRight: f ? f.firstRight : right, firstDate: f ? f.firstDate : d };
+      if(ck) jset("final", P.final);
+      window.scrollTo(0, 0);
+      main.innerHTML = '<h2>Final check done</h2><div class="card"><p class="fb ' + (right === items.length ? 'ok' : 'no') + '">' + right + ' of ' + items.length + ' right.</p>' +
+        (ck ? '' : '<div class="warn"><b>Score not saved.</b>Check the date and time on this device, then retake it.</div>') +
+        (missed.length ? '<p><b>Go back over these:</b></p><ul>' + missed.map(function(q){ return '<li>' + esc(q.q) + '</li>'; }).join("") + '</ul><p>Use the lessons and practice to learn them, then retake it if your trainer wants a new score. Every attempt shows on the study record.</p>' : '<p>Every answer right.</p>') +
+        '<button class="btn primary" data-go="home">Home</button></div>';
+      focusH();
+      return;
+    }
+    var q = items[order[n]];
+    window.scrollTo(0, 0);
+    main.innerHTML = '<h2>Final check</h2><p class="cite">Question ' + (n + 1) + ' of ' + items.length + '</p><div class="card" id="qbox"></div>';
+    askQuestion(document.getElementById("qbox"), q, function(ok, fb){
+      if(ok) right++; else missed.push(q);
+      fb.innerHTML = '<p class="fb">Answer recorded.</p><button class="btn primary" id="nx">' + (n + 1 < items.length ? 'Next question' : 'See my score') + '</button>';
+      var nx = document.getElementById("nx"), used = false;
+      nx.addEventListener("click", function(){ if(used) return; used = true; n++; next(); });
+    }, true);
+  }
+},
+progress: function(){
+  titleEl.textContent = "My progress";
+  var h = '<h2>My progress</h2><p>Final check: ' + (finalOk() ? esc(finalText()) : 'not taken yet') + '</p><h3>Lessons</h3><table><tr><th>Lesson</th><th>Done</th></tr>' +
+    C.lessons.map(function(l){ return '<tr><td>' + esc(l.title) + '</td><td>' + (lessonDone(l.id) ? esc(lessonDone(l.id)) : 'Not yet') + '</td></tr>'; }).join("") + '</table>';
+  var missed = C.scenarios.filter(function(s){ return P.missed[s.id]; });
+  h += '<h3>Review these</h3>' + (missed.length ? '<div class="tiles">' + missed.map(function(s){ return '<button class="tile" data-go="scenario" data-arg="' + s.id + '">' + esc(s.q.slice(0, 70)) + '<small>Review this one</small></button>'; }).join("") + '</div>' : '<p>Nothing missed right now.</p>');
+  main.innerHTML = h;
+},
+signoff: function(){
+  titleEl.textContent = "Study record";
+  var h = '<h2>Study record</h2><p>Prints what was done in this app on this device: lessons marked done and the final check score, for a trainer to review. It is not a training certificate.</p>' +
+    '<p class="cite">New person using this device? Use "Start a new trainee" in Setup first so their record starts clean.</p>' +
+    '<label class="fld" for="tName">Trainee name</label><input class="txt" id="tName" autocomplete="off" maxlength="60" value="' + esc(sget("trainee") || "") + '">' +
+    (licensed() ? '<button class="btn primary" id="doPrint">Print study record</button>' : '<div class="warn"><b>Printing is off.</b>Enter a licensee name and a valid license key in Setup to print.</div>');
+  main.innerHTML = h;
+  document.getElementById("tName").addEventListener("input", function(){ sset("trainee", this.value); });
+  var pb = document.getElementById("doPrint");
+  if(pb) pb.addEventListener("click", function(){ buildSheet(); window.print(); });
+},
+setup: function(){
+  titleEl.textContent = "Setup";
+  var h = '<h2>Setup</h2>' +
+    (storageOk ? '' : '<div class="warn"><b>Storage is blocked in this browser.</b>Nothing entered here can be saved, so the license will show as not licensed.</div>') +
+    '<h3>Site emergency contacts</h3><p>Ask your supervisor. These show in the spill lessons.</p>' +
+    '<label class="fld" for="sNum">Site emergency number</label><input class="txt" id="sNum" autocomplete="off" maxlength="40" inputmode="tel" value="' + esc(sget("siteNum") || "") + '">' +
+    '<label class="fld" for="sWho">Emergency coordinator (name or title)</label><input class="txt" id="sWho" autocomplete="off" maxlength="80" value="' + esc(sget("siteWho") || "") + '">' +
+    '<button class="btn primary" id="sSave">Save contacts</button><p id="sMsg" class="status" role="status"></p>' +
+    '<h3>License</h3>' +
+    '<label class="fld" for="lName">Licensee company name</label><input class="txt" id="lName" autocomplete="off" maxlength="60" value="' + esc(sget("licName") || "") + '">' +
+    '<label class="fld" for="lKey">License key</label><input class="txt" id="lKey" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="XXXX-XXXX-XXXX" value="' + esc(sget("licKey") || "") + '">' +
+    '<p id="lStat" class="status" role="status"></p><button class="btn primary" id="lSave">Save license</button>' +
+    '<h3>Start a new trainee</h3><p>Clears lessons done, practice answers, the final check and the trainee name on this device. Site contacts and the license stay.</p><button class="btn" id="rst">Start a new trainee</button><p id="rstMsg" class="status" role="status"></p>';
+  main.innerHTML = h;
+  function stat(){ var el = document.getElementById("lStat"); if(licensed()){ el.className = "status ok"; el.textContent = "Licensed to: " + licensee(); } else { el.className = "status no"; el.textContent = "Not licensed"; } }
+  stat();
+  document.getElementById("sSave").addEventListener("click", function(){
+    var a = sset("siteNum", clean(document.getElementById("sNum").value)), b = sset("siteWho", clean(document.getElementById("sWho").value));
+    document.getElementById("sMsg").textContent = (a && b) ? "Saved." : "Could not save on this device.";
+  });
+  document.getElementById("lSave").addEventListener("click", function(){
+    sset("licName", clean(document.getElementById("lName").value));
+    sset("licKey", clean(document.getElementById("lKey").value));
+    stat(); refreshBanner(); document.getElementById("printSheet").innerHTML = "";
+  });
+  var armedAt = 0;
+  document.getElementById("rst").addEventListener("click", function(){
+    var now = Date.now();
+    if(!armedAt || now - armedAt > 10000){ armedAt = now; this.textContent = "Tap again to confirm"; return; }
+    if(now - armedAt < 700) return;
+    P = { lessons:{}, quiz:{}, missed:{}, final:{} }; var okA = jset("lessons", P.lessons), okB = jset("quiz", P.quiz), okC = jset("missed", P.missed), okD = jset("final", P.final), okE = sset("trainee", ""); document.getElementById("printSheet").innerHTML = "";
+    armedAt = 0; this.textContent = "Start a new trainee"; document.getElementById("rstMsg").textContent = (!storageOk || (okA && okB && okC && okD && okE)) ? "Cleared. Ready for a new trainee." : "Could not save on this device. The old progress may come back when the app is reopened.";
+  });
+},
+about: function(){
+  titleEl.textContent = "About";
+  main.innerHTML = '<h2>About and sources</h2>' +
+    '<div class="warn"><b>Study aid only.</b>This trainer helps new people learn the basics. It does not replace your employer\'s required training (DOT hazmat training under 49 CFR 172.704, OSHA HazCom and HAZWOPER, and RCRA facility training), your site emergency plan, the SDS, the ERG, or your permit. Your employer trains, tests and certifies you and decides what work you may do.</div>' +
+    '<p><b>Content checked:</b> ' + esc(C.checkedNote) + ' Rules change. Check the current text before relying on a number.</p>' +
+    '<p>In Indiana, Indiana OSHA (IOSHA) enforces the OSHA rules and IDEM runs the state hazardous waste and spill programs.</p>' +
+    '<h3>Rules this is based on</h3><ul><li>49 CFR 171.8, 171.15, 171.16, 172.101(f), 172.202, 172.203(c), 172.205(h), 172.500(b)(5), 172.504, 172.604, 172.704, 173.2, 173.12(e), 177.816, 177.817(e), 177.848(c) (ecfr.gov)</li><li>40 CFR 264.16, 264.71, 264.72, 264.177 (ecfr.gov)</li><li>29 CFR 1910.120 and 1910.1200 (osha.gov)</li><li>327 IAC 2-6.1-7 (Indiana spill reporting)</li><li>Emergency Response Guidebook 2024 (phmsa.dot.gov)</li></ul>' +
+    '<h3>Privacy</h3><p>Works offline. Progress, contacts and the license are saved only on this device. Nothing is sent anywhere.</p>' +
+    '<p class="cite">Version ' + esc(C.version) + '. Applied By Owner.</p>';
+}
+};
+
+function buildSheet(){
+  var tn = document.getElementById("tName"); var name = clean(tn ? tn.value : sget("trainee")).slice(0, 60);
+  var rows = C.lessons.map(function(l){ var d = lessonDone(l.id); return '<tr><td>' + esc(l.title) + '</td><td>' + esc(l.cite) + '</td><td style="white-space:nowrap">' + (d ? esc(d) : 'Not done') + '</td></tr>'; }).join("");
+  document.getElementById("printSheet").innerHTML =
+    '<p style="margin:0 0 4px"><b>Licensed to: ' + esc(licensee().slice(0, 60)) + '</b></p>' +
+    '<h2 style="margin:0 0 6px">Load Ready Trainer: Study Record</h2>' +
+    '<p class="disc">Self-study record from a training aid. This is NOT a training certificate. It does not show that DOT hazmat training (49 CFR 172.704), HAZWOPER, HazCom or RCRA training was done. The employer\'s own training records control.</p>' +
+    '<p>Trainee: <b>' + (name ? esc(name) : '______________________________') + '</b> &nbsp; Printed: ' + today() + '</p>' +
+    '<table><thead><tr><th>Lesson (marked done by the trainee)</th><th>Rule</th><th style="white-space:nowrap">Date</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p><b>Final check</b> (first answer per question counts; right answers shown only at the end): ' + (finalOk() ? esc(finalText()) : 'Not taken') + '. <span style="font-size:9pt">Content checked ' + esc(C.checked) + '.</span></p>' +
+    
+    '<table class="sig"><tbody><tr><td style="width:50%;height:0.42in">Trainee signature:</td><td>Date:</td></tr>' +
+    '<tr><td style="height:0.42in">Reviewed by (print name):</td><td>Reviewer signature and date:</td></tr></tbody></table>';
+}
+window.addEventListener("beforeprint", function(){ if(!licensed()){ document.getElementById("printSheet").innerHTML = '<p><b>Not licensed. Printing is disabled.</b></p>'; } else { buildSheet(); } });
+
+var lastNav = 0;
+main.addEventListener("click", function(e){
+  var t = e.target.closest("[data-go]"); if(!t) return;
+  if(Date.now() - lastNav < 450) return; lastNav = Date.now();
+  var g = t.getAttribute("data-go");
+  if(g === "home"){ if(stack.length > 1) history.go(-(stack.length - 1)); return; }
+  show(g, t.getAttribute("data-arg") || undefined);
+});
+refreshBanner();
+stack.push(["home", undefined]);
+var startDepth = (history.state && typeof history.state.d === "number") ? history.state.d : 1;
+if(startDepth > 1){ try { history.go(-(startDepth - 1)); } catch(e){} } else { try { history.replaceState({d: 1}, ""); } catch(e){} }
+render();
+window.addEventListener("afterprint", function(){ document.getElementById("printSheet").innerHTML = ""; });
+})();
+</script>
+</body>
+</html>

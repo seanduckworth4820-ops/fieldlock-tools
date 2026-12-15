@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>DOT and Hazmat Field Tool</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#0b0b0b; --muted:#3d3d3d; --line:#6e6e6e; --soft:#efefef;
+  --accent:#0047ab; --on-accent:#ffffff; --warn-bg:#fff4c2; --warn-line:#6b5400;
+  --bad:#a10000; --tap:56px;
+}
+html.night{
+  color-scheme:dark;
+  --bg:#0d0d0d; --ink:#f2f2f2; --muted:#c8c8c8; --line:#8a8a8a; --soft:#1e1e1e;
+  --accent:#7fb2ff; --on-accent:#000000; --warn-bg:#2b2400; --warn-line:#e0c040;
+  --bad:#ff7a7a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--ink);
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+@media (max-width:359px){header h1{font-size:17px}.hbtn{padding:0 10px}}
+section{scroll-margin-top:96px}
+.hbtn{min-height:48px;min-width:48px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);
+  border-radius:10px;font-family:inherit;font-weight:700;font-size:17px;cursor:pointer;flex:0 0 auto}
+.hbtn[hidden]{display:none}
+main{max-width:760px;margin:0 auto;padding:12px}
+h2{font-size:23px;margin:8px 0 10px;line-height:1.25}
+h3{font-size:19px;margin:22px 0 8px;line-height:1.3;border-bottom:2px solid var(--line);padding-bottom:4px}
+p{margin:8px 0}
+ul,ol{padding-left:24px;margin:8px 0}
+li{margin:6px 0}
+a{color:var(--accent)}
+.cite{color:var(--muted);font-size:15px}
+.grp{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{display:block;width:100%;min-height:var(--tap);text-align:left;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;
+  background:var(--bg);color:var(--ink);font-family:inherit;font-weight:700;font-size:19px;line-height:1.25;cursor:pointer}
+.tile small{display:block;font-weight:500;font-size:15px;color:var(--muted);margin-top:3px}
+.tile:active,.btn:active,.hbtn:active{background:var(--soft)}
+.search{width:100%;min-height:var(--tap);font-family:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--ink);
+  border-radius:12px;background:var(--bg);color:var(--ink)}
+.results{margin-top:8px}
+.warn{background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:16px}
+.warn b{display:block}
+.banner{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;margin:0;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.banner .btn{margin-top:8px}
+.tbl{margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+@media (max-width:559px){
+  table.stack thead{display:none}
+  table.stack tr{display:block;border-bottom:2px solid var(--line);padding:6px 0}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{display:block;border:0;padding:3px 10px}
+  table.stack td::before{content:attr(data-label);display:block;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+}
+.checklist{margin:8px 0 4px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.cl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:2px solid var(--ink);font-weight:700}
+.cl-stale{flex-basis:100%;font-weight:700;color:var(--bad);font-size:15px}
+.cl-stale:empty{display:none}
+.ci{display:flex;gap:14px;align-items:flex-start;padding:12px;border-bottom:1px solid var(--line);min-height:var(--tap);cursor:pointer}
+.ci:last-child{border-bottom:0}
+.ci input{flex:0 0 auto;width:32px;height:32px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ci.done > span{color:var(--muted)}
+.btn{min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.armed{background:var(--bad);color:#ffffff;border-color:var(--bad)}
+html.night .btn.armed{color:#000000}
+.cl-store{flex-basis:100%;font-weight:700;color:var(--bad);font-size:15px}
+.cl-store:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+fieldset{border:2px solid var(--ink);border-radius:12px;margin:10px 0;padding:6px 12px 10px}
+legend{font-weight:800;padding:0 6px}
+.opt{display:flex;gap:12px;align-items:center;min-height:var(--tap);padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.opt:last-child{border-bottom:0}
+.opt input{width:30px;height:30px;flex:0 0 auto;accent-color:var(--accent)}
+.fl{display:block;margin:8px 0 4px;font-weight:700}
+input[type=number]{width:100%;min-height:var(--tap);font-family:inherit;font-size:20px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.out{border:3px solid var(--ink);border-radius:12px;padding:12px;margin:12px 0;font-size:17px}
+.out .big{font-size:21px;font-weight:800;margin:0 0 6px}
+.out.yes{border-color:var(--bad)}
+.out.yes .big{color:var(--bad)}
+.phone{font-weight:800;font-size:20px;white-space:nowrap;display:inline-flex;align-items:center;min-height:48px;padding:0 4px}
+.note{font-size:16px}
+footer{max-width:760px;margin:24px auto 0;padding:0 12px;color:var(--muted);font-size:14px}
+.hidden{display:none}
+:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+@media print{
+  html,html.night{color-scheme:light}
+  .banner{display:none!important}
+  :root,html.night{--bg:#fff;--ink:#000;--muted:#333;--line:#666;--soft:#eee;--accent:#0047ab;--bad:#a10000;--warn-bg:#fff;--warn-line:#000}
+  header,.row,.tiles,.search,.cl-head button,#homeTiles,label[for=q]{display:none!important}
+  .ci input{width:18px;height:18px}
+  body{font-size:12pt}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" id="backBtn" type="button" hidden aria-label="Back to home">&#8592; Home</button>
+  <h1 id="title">DOT and Hazmat Field Tool</h1>
+  <button class="hbtn" id="nightBtn" type="button" aria-pressed="false" title="Switch light or night colors">Night</button>
+</header>
+
+<main id="main">
+  <div class="warn banner hidden" id="loadReset" role="status"><b>Per-load checks were cleared.</b> This page was closed or in the background more than 1 hour, so the per-load checklists and the placard helper were reset. Start them again for this load.<br><button class="btn" type="button" data-dismiss="loadReset">OK</button></div>
+  <div class="warn banner hidden" id="noStore" role="status"><b>This browser is not saving.</b> Weekly inspection ticks and the color setting will be lost when the page closes (private mode or blocked storage).<br><button class="btn" type="button" data-dismiss="noStore">OK</button></div>
+  <div class="warn hidden" id="oldTool"><b>This tool is more than 6 months past its last check (November 26, 2026).</b> Rules may have changed. Get an updated copy before relying on it.</div>
+
+<!-- HOME -->
+<section id="home" data-title="DOT and Hazmat Field Tool">
+  <div class="warn"><b>Field aid only.</b> Rules change often. Always confirm the current rule on the official source before you rely on it. See About.</div>
+
+  <label for="q" class="grp" style="display:block;margin-top:8px">Search everything</label>
+  <input id="q" class="search" type="search" placeholder="placard, DVIR, manifest" autocomplete="off">
+  <div id="results" class="results"></div>
+
+  <div id="homeTiles">
+  <div class="grp">Drivers and trucks (FMCSA)</div>
+  <div class="tiles">
+    <button class="tile" data-go="dq">Driver files<small>DQ file checklist, disqualifiers, training</small></button>
+    <button class="tile" data-go="hos">Hours of service<small>11, 14, 30 minutes, 60/70, ELD</small></button>
+    <button class="tile" data-go="veh">Vehicle inspection<small>Pre-trip, DVIR, annual, out of service</small></button>
+    <button class="tile" data-go="road">Roadside inspection<small>Step by step, after the stop</small></button>
+    <button class="tile" data-go="hmdrive">Hazmat on the road<small>Attendance, parking, smoking, tires, fueling, rail crossings</small></button>
+    <button class="tile" data-go="acc">Crash and testing<small>Post-accident steps and test table</small></button>
+    <button class="tile" data-go="dates">Deadlines and records<small>How long to keep what</small></button>
+  </div>
+  <div class="grp">Hazmat loads (PHMSA, 49 CFR)</div>
+  <div class="tiles">
+    <button class="tile" data-go="papers">Shipping papers<small>Description order, manifest review</small></button>
+    <button class="tile" data-go="plac">Placards<small>Tables 1 and 2, placard helper</small></button>
+    <button class="tile" data-go="mark">Marking and labels<small>Non-bulk, bulk, ID numbers, EPA marks</small></button>
+    <button class="tile" data-go="load">Load check<small>Before the truck leaves</small></button>
+    <button class="tile" data-go="seg">Segregation<small>What can ride together</small></button>
+    <button class="tile" data-go="classes">Hazard classes<small>Classes, divisions, packing groups</small></button>
+  </div>
+  <div class="grp">Yard and containers</div>
+  <div class="tiles">
+    <button class="tile" data-go="cont">Container checks<small>Package condition, weekly inspection</small></button>
+    <button class="tile" data-go="spill">Spill and reporting<small>First minutes, who to call, clocks</small></button>
+  </div>
+  <div class="grp">This tool</div>
+  <div class="tiles">
+    <button class="tile" data-go="about">About and sources<small>Disclaimer, official sources, privacy</small></button>
+  </div>
+  </div>
+</section>
+
+<!-- DRIVER FILES -->
+<section id="dq" class="hidden" data-title="Driver files">
+  <h2>Driver qualification files</h2>
+  <p class="cite">49 CFR Part 391 (DQ file), Part 383 (CDL), Part 382 (drug and alcohol), 172.704 (hazmat training)</p>
+
+  <h3>Driver file audit checklist</h3>
+  <p>Run on every driver at least once a year and after every hire. Ticks are for one driver and clear when the page is closed or reloaded. Write the results on your site form.</p>
+  <div class="checklist" data-key="dq">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Application complete and signed with every 391.21(b) item; all employers for the past 3 years, and CDL drivers 7 more years of CMV employers <span class="cite">391.21(b)(10), (b)(11); 383.35</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Hire MVR from every state that licensed the driver in the past 3 years, obtained within 30 days of the start date <span class="cite">391.23(a)(1), (b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Road test certificate, or a copy of the CDL or road test certificate accepted instead <span class="cite">391.31, 391.33</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Medical status: CDL drivers, the CDLIS MVR showing medical certification; non-CDL drivers, the medical certificate plus a note that the examiner was on the National Registry <span class="cite">391.51(b)(6), (b)(8)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Medical certification not expired (go by the expiration date on the certificate or CDLIS record), and the next exam date is on the calendar <span class="cite">391.41(a); 391.45(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Any medical variance or SPE certificate is in the file <span class="cite">391.51(b)(7)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Annual MVR from each licensing authority where the driver held a CMV license or permit during the period, within the past 12 months <span class="cite">391.25(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Annual review note with the reviewer's name and the date <span class="cite">391.25(c)(2)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>CDL class and endorsements match the work: H (or X) when the load needs placards, N (or X) for a tank vehicle <span class="cite">383.37, 383.93, 383.153(a)(9)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>H endorsement current (TSA threat assessment; renewed at least every 5 years) <span class="cite">383.141</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>No disqualifying conviction or suspension on the latest MVR <span class="cite">391.15; 383.51</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Investigation history file: prior employer requests and answers, or good faith efforts, kept in a secure place with controlled access <span class="cite">391.23(c); 391.53</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Drug and alcohol records: verified negative pre-employment drug test before the first safety-sensitive day, pre-employment full Clearinghouse query, consent, this year's limited query, signed policy receipt. Kept in a secure place with controlled access <span class="cite">382.301, 382.701, 382.703, 382.601(d), 382.401</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Hazmat employee training (all five parts that apply, see below) within the past 3 years, with the test and certification record <span class="cite">172.704</span></span></label>
+  </div>
+
+  <h3>What goes in the DQ file</h3>
+  <ol>
+    <li>Application <span class="cite">391.21</span></li>
+    <li>Hire MVRs from each state <span class="cite">391.23(a)(1)</span></li>
+    <li>Road test certificate, or the accepted license or certificate copy <span class="cite">391.31, 391.33</span></li>
+    <li>Annual MVRs <span class="cite">391.25(a)</span></li>
+    <li>Annual review notes <span class="cite">391.25(c)(2)</span></li>
+    <li>Medical certificate, or for CDL drivers the CDLIS MVR showing medical status <span class="cite">391.51(b)(6)</span></li>
+    <li>Any SPE certificate or medical variance <span class="cite">391.51(b)(7)</span></li>
+    <li>National Registry verification note for non-CDL drivers <span class="cite">391.51(b)(8)</span></li>
+  </ol>
+  <p>The investigation history file <span class="cite">391.53</span> and drug and alcohol records <span class="cite">382.401</span> are not on the DQ file list; keep them in a secure place with controlled access. Keeping them apart from the DQ file is common practice.</p>
+  <p>A CDL accepted in place of a road test does not cover double or triple trailers or tank vehicles. Road test drivers for those. <span class="cite">391.33(a)(1)</span></p>
+
+  <h3>Basic driver qualifications</h3>
+  <ul>
+    <li>At least 21 for interstate driving <span class="cite">391.11(b)(1)</span>. Indiana lets 18 to 20 year olds drive a CMV intrastate <span class="cite">IC 8-2.1-24-18(f)</span>. Such a driver is not exempt from any other part of 49 CFR 391. That subsection does not say anything about placarded hazmat, so check before assigning an under-21 driver to a placarded load. A load that is part of an interstate move (for example waste headed out of state) is interstate, even on the Indiana leg.</li>
+    <li>Reads and speaks English well enough for the job, can safely drive the vehicle, physically qualified, holds one valid CMV license, not disqualified, passed a road test or accepted equivalent <span class="cite">391.11(b)</span></li>
+  </ul>
+
+  <h3>What disqualifies a CDL driver</h3>
+  <ul>
+    <li><b>Major offenses</b> (DUI, alcohol test refusal, leaving the scene, a felony using a vehicle, and others): first conviction 1 year, 3 years if hauling hazmat (placarded, or any select agent or toxin) at the time, second conviction life <span class="cite">383.51 Table 1</span></li>
+    <li><b>Serious traffic violations</b> (speeding 15 mph or more over, reckless driving, improper lane change, following too closely, and others): second in 3 years 60 days, third in 3 years 120 days <span class="cite">383.51 Table 2</span></li>
+    <li>Rail crossing and out of service order violations have their own tables <span class="cite">383.51 Tables 3 and 4</span></li>
+    <li>Employer may not let anyone drive who lacks a current CDL with the proper class and endorsements or violates its restrictions, is disqualified, holds more than one license, or is under an out of service order <span class="cite">383.37</span></li>
+  </ul>
+  <p>Driver must tell the employer in writing of a traffic conviction within 30 days <span class="cite">383.31</span>, and of a suspension or disqualification before the end of the next business day <span class="cite">383.33</span>.</p>
+
+  <h3>When is it a CMV?</h3>
+  <ul>
+    <li><b>Most safety rules:</b> 10,001 lb or more GVWR or GCWR, or hazmat in an amount that needs placards <span class="cite">390.5T</span></li>
+    <li><b>CDL and drug testing:</b> 26,001 lb or more, or any size hauling hazmat that needs placards (or any amount of a select agent or toxin) <span class="cite">383.5; 382.103</span></li>
+    <li>A placarded load makes even a pickup a CMV that needs a CDL with H.</li>
+  </ul>
+
+  <h3>Hazmat training and security</h3>
+  <ul>
+    <li>Five parts: general awareness, function-specific, safety, security awareness, and in-depth security (for staff of a company that must have a security plan who handle the covered materials, do a regulated function for them, or carry out the plan) <span class="cite">172.704(a)</span></li>
+    <li>New hire or new job: may do hazmat work only under direct supervision of a trained hazmat employee until trained, within 90 days. Then at least every 3 years <span class="cite">172.704(c)</span></li>
+    <li>Record: name, date of the latest training, description or copy of the materials, trainer's name and address, certification of training and testing <span class="cite">172.704(d)</span></li>
+    <li>Drivers also need training on Parts 390 to 397 and safe operation of the vehicle; a CDL with the H or N endorsement can satisfy this part <span class="cite">177.816(a), (c)</span></li>
+    <li>A written security plan is required for certain loads, including any amount of a material poisonous by inhalation, Division 4.3 in a placarded amount, and "large bulk" (over 3,000 kg or 3,000 L in one package) of several classes. Read the full list before deciding <span class="cite">172.800(b)</span></li>
+  </ul>
+</section>
+
+<!-- HOURS OF SERVICE -->
+<section id="hos" class="hidden" data-title="Hours of service">
+  <h2>Hours of service (property carrying)</h2>
+  <p class="cite">49 CFR 395.3, 395.1, 395.8, 395.22, 395.34</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Limit</th><th>Rule</th></tr></thead>
+    <tr><td>Off duty first</td><td>10 consecutive hours off before driving <span class="cite">395.3(a)(1)</span></td></tr>
+    <tr><td>14-hour window</td><td>No driving after the 14th hour after coming on duty <span class="cite">395.3(a)(2)</span></td></tr>
+    <tr><td>11 hours driving</td><td>Up to 11 hours of driving inside the 14 <span class="cite">395.3(a)(3)(i)</span></td></tr>
+    <tr><td>30-minute break</td><td>No driving after 8 hours of driving time without a 30-minute break from driving (off duty, sleeper, or on duty not driving all count) <span class="cite">395.3(a)(3)(ii)</span></td></tr>
+    <tr><td>60 or 70 hours</td><td>No driving after 60 hours on duty in 7 days if the carrier does not run every day of the week, or after 70 hours on duty in 8 days if it does <span class="cite">395.3(b)(1), (b)(2)</span></td></tr>
+    <tr><td>Restart</td><td>34 or more consecutive hours off restarts the 7 or 8 day period <span class="cite">395.3(c)</span></td></tr>
+  </table></div>
+
+  <h3>Exceptions used most</h3>
+  <ul>
+    <li><b>Adverse driving conditions:</b> up to 2 extra hours added to the 11-hour and 14-hour limits to finish the run or reach a safe place <span class="cite">395.1(b)(1)</span></li>
+    <li><b>150 air-mile short haul (CDL):</b> stays within 150 air miles of the normal reporting location, returns there and is released within 14 hours, and has 10 hours off between shifts. No logs <span class="cite">395.1(e)(1)</span> and no 30-minute break <span class="cite">395.3(a)(3)(ii)</span>, but the carrier keeps time records 6 months: time on duty, total hours each day, time released, and the 7-day total for drivers used for the first time or now and then <span class="cite">395.1(e)(1)</span></li>
+    <li><b>Non-CDL short haul:</b> only for trucks that do not need a CDL, so <b>never for a placarded load</b>. 150 air miles, back each day, no driving after the 14th hour on 5 days of any 7 and after the 16th hour on 2 days of any 7 <span class="cite">395.1(e)(2)</span></li>
+    <li><b>Sleeper berth split:</b> two periods, one at least 7 hours in the berth, the other at least 2 hours, together at least 10. Read 395.1(g) for how the pair counts against the 14 hours <span class="cite">395.1(g)(1)</span></li>
+    <li>The rest of these exceptions do not exclude hazmat loads. Hazmat attendance, parking, and smoking rules are separate: see Hazmat on the road <span class="cite">Part 397</span></li>
+  </ul>
+  <p>A short-haul driver who does not meet every condition on a given day is not exempt that day and needs a record of duty status for it <span class="cite">395.1(e)(1); 395.8</span>.</p>
+
+  <h3>ELD</h3>
+  <ul>
+    <li>Required, but the carrier may let a driver log on paper when the driver logs 8 days or fewer in any 30 days, the truck's model year is before 2000 by its VIN (FMCSA guidance also excepts engines older than model year 2000 and says the carrier should keep engine records at its principal place of business), or it is a qualifying driveaway-towaway move <span class="cite">395.8(a)(1)(ii)(A); FMCSA FAQ020, October 2, 2026</span></li>
+    <li>Keep logs and supporting documents 6 months <span class="cite">395.8(k)(1)</span>. Drivers turn in supporting documents within 13 days <span class="cite">395.11(b)</span></li>
+  </ul>
+  <p><b>ELD packet in the truck</b> <span class="cite">395.22(h), as revised July 22, 2026 (the user's manual is no longer required federally)</span></p>
+  <div class="checklist" data-key="eldpack">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Data transfer instruction sheet <span class="cite">395.22(h)(1)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Malfunction instruction sheet <span class="cite">395.22(h)(2)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Blank paper logs for at least 8 days <span class="cite">395.22(h)(3)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Optional: ELD user's manual. No longer required federally since July 22, 2026; keeping it in the truck does no harm until Indiana's adoption of the change is confirmed</span></label>
+  </div>
+  <h3>ELD malfunction</h3>
+  <ol>
+    <li>Driver notes it and gives the carrier written notice within 24 hours <span class="cite">395.34(a)(1)</span></li>
+    <li>Driver rebuilds the current 24 hours and the past 7 days on paper, unless the records can be retrieved <span class="cite">395.34(a)(2)</span></li>
+    <li>Driver keeps paper logs until the ELD is fixed <span class="cite">395.34(a)(3)</span></li>
+    <li>Carrier repairs or replaces it within 8 days of finding out or of the driver's notice, whichever is first. Extension requests go to the FMCSA Division Administrator within 5 days of the driver's notice <span class="cite">395.34(d)(1), (d)(2)</span></li>
+  </ol>
+</section>
+
+<!-- VEHICLE INSPECTION -->
+<section id="veh" class="hidden" data-title="Vehicle inspection">
+  <h2>Vehicle inspection and repair</h2>
+  <p class="cite">49 CFR Part 396</p>
+  <h3>Pre-trip</h3>
+  <p>Before driving, the driver must be satisfied the vehicle is in safe condition, review the last DVIR if one was required, and sign it to show he reviewed it and that the repair certification is there. <span class="cite">396.13</span></p>
+  <h3>Post-trip DVIR items</h3>
+  <p>Report covers at least these. Property carriers must make a report only when a defect is found or reported. Paper or electronic is fine. <span class="cite">396.11(a)(1), (a)(2); 390.32</span></p>
+  <div class="checklist" data-key="dvir">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Service brakes, including trailer brake connections</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Parking brake</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Steering mechanism</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Lighting devices and reflectors</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Tires</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Horn</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Windshield wipers</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Rear vision mirrors</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Coupling devices</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Wheels and rims</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Emergency equipment (placarded power unit: fire extinguisher rated 10 B:C or more) <span class="cite">393.95(a)</span></span></label>
+  </div>
+  <ul>
+    <li><b>Repair certification:</b> before the vehicle runs again, the carrier certifies on the DVIR that each defect was repaired or that repair was not needed <span class="cite">396.11(a)(3)</span></li>
+    <li>Keep the DVIR and certification 3 months <span class="cite">396.11(a)(4)</span></li>
+    <li>A carrier running only one CMV is not covered by the DVIR rule <span class="cite">396.11(a)(5)</span></li>
+  </ul>
+  <h3>Annual inspection</h3>
+  <ul>
+    <li>Each unit (tractor and each trailer separately) passes an inspection of every Appendix A item at least once every 12 months <span class="cite">396.17(a)</span></li>
+    <li>Proof on the vehicle: the report or a decal with date, carrier, vehicle, and certification <span class="cite">396.17(c)</span></li>
+    <li>Done by the carrier or a garage with a qualified inspector, or a passed state periodic inspection <span class="cite">396.17(d) to (f); 396.19</span></li>
+    <li>Keep the report 14 months where the vehicle is housed or maintained <span class="cite">396.21(b)</span></li>
+    <li>Keep proof of each inspector's qualifications while they do annual inspections and 1 year after <span class="cite">396.19(b)</span></li>
+  </ul>
+  <h3>Out of service</h3>
+  <p>No one may run an out of service vehicle until it is repaired. Towing it counts as operating, except a tow by a vehicle using a crane or hoist. <span class="cite">396.9(c)</span></p>
+  <p>Inspectors use the CVSA North American Standard Out-of-Service Criteria, updated each year on April 1 (cvsa.org). It is a CVSA publication, not a CFR section.</p>
+  <h3>Maintenance records</h3>
+  <p>For each vehicle: ID, a schedule showing type and due date of inspections, and a record of inspections, repairs, and maintenance with dates <span class="cite">396.3(b)</span>. Keep 1 year where housed, plus 6 months after it leaves your control <span class="cite">396.3(c)</span>.</p>
+</section>
+
+<!-- ROADSIDE -->
+<section id="road" class="hidden" data-title="Roadside inspection">
+  <h2>Roadside inspection, step by step</h2>
+  <div class="checklist" data-key="road">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Pull in safely. Stay calm and polite. Hand over license, registration, and insurance. Non-CDL drivers carry the medical certificate (and the variance document if they have one); CDL drivers no longer carry the certificate but must carry the variance document if they have one <span class="cite">391.41(a)(1), (a)(2)(i)(B), (a)(2)(iii)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Be ready to transfer ELD data or show the display when asked, using the instruction sheet <span class="cite">395.22(h)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Hazmat load, shipping paper or manifest: at the wheel, within reach while belted and either visible to someone entering the cab or in the driver's door pouch. Away from the wheel, in the driver's door pouch or on the driver's seat. If with other papers, tabbed or on top <span class="cite">177.817(e)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Hazmat load: emergency response information (such as the ERG) kept where the shipping paper is and available right away. Electronic is allowed federally since September 3, 2026; keeping a paper copy too is good practice, and the emergency phone number on the paper <span class="cite">172.602, 172.604</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Placards correct, on each side and each end; PHMSA registration certificate (paper or electronic) on board each truck or tractor if registration is required <span class="cite">172.504; 107.620(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Do not argue on the shoulder. Write down the inspector's name, agency, report number, and each violation</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>If placed out of service: do not drive or tow it until fixed, except a crane or hoist tow. Call the safety lead <span class="cite">396.9(c); 395.13</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver gives the report to the carrier at the next terminal, or sends it right away if he will not reach one within 24 hours <span class="cite">396.9(d)(1)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Vehicle items: carrier fixes every item, signs the certification within 15 days, returns it if the state asks, keeps a copy 12 months <span class="cite">396.9(d)(3)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver out of service order: the certification goes to the FMCSA Division Administrator or State Director within 15 days <span class="cite">395.13(c)(2)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Find the cause: a DVIR miss, a maintenance miss, or driver behavior. Fix the cause, not only the part</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Wrong report? Challenge it in DataQs (dataqs.fmcsa.dot.gov) with evidence</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Clean inspection: save it and tell the driver</span></label>
+  </div>
+</section>
+
+<!-- HAZMAT ON THE ROAD -->
+<section id="hmdrive" class="hidden" data-title="Hazmat on the road">
+  <h2>Hazmat on the road</h2>
+  <p class="cite">49 CFR Part 397, 392.10, 393.95</p>
+  <p>Part 397 applies to vehicles carrying hazmat that must be marked or placarded <span class="cite">397.1(a)</span>.</p>
+  <ul>
+    <li><b>Attendance:</b> a vehicle with hazmat (other than Division 1.1 to 1.3) on a public street, highway, or its shoulder must be attended by its driver, except while the driver does duties needed to operate the vehicle. Attended means on the vehicle, awake, not in the sleeper berth, or within 100 ft with the vehicle in an unobstructed field of view <span class="cite">397.5(c), (d)(1)</span></li>
+    <li><b>Parking:</b> a vehicle with hazmat (other than Division 1.1 to 1.3) may not park on or within 5 ft of the traveled part of a public street or highway, except for brief periods when operations require it and it is impracticable to park anywhere else <span class="cite">397.7(b)</span></li>
+    <li><b>Smoking:</b> no smoking or lit cigarette, cigar, or pipe on or within 25 ft of a vehicle carrying Class 1, Class 5, or flammable material (Division 2.1, Class 3, Divisions 4.1, 4.2), or an empty tank vehicle that carried Class 3 or Division 2.1 and had to be marked or placarded for it <span class="cite">397.13</span></li>
+    <li><b>Tires:</b> the driver checks each tire at the start of each trip and each time the vehicle is parked. A flat, leaking, or improperly inflated tire is fixed before driving on, except to the nearest safe place. An overheated tire is removed and placed a safe distance from the vehicle, and the vehicle does not move until the cause is corrected <span class="cite">397.17</span></li>
+    <li><b>Fueling:</b> engine off, and a person in control of the fueling at the point where the tank is filled <span class="cite">397.15</span></li>
+    <li><b>Fires:</b> do not drive near an open fire unless the driver has made sure the vehicle can pass safely without stopping, and do not park within 300 ft of an open fire <span class="cite">397.11</span></li>
+    <li><b>Division 1.1, 1.2, 1.3 explosives:</b> stricter attendance and parking rules apply. Read 397.5(a), (b) and 397.7(a)</li>
+    <li><b>Rail crossings:</b> must stop between 15 and 50 ft before the tracks, listen and look, and not shift gears while crossing: vehicles required to be marked or placarded for the classes listed in 392.10(a)(3) (read the list: Class 9, Divisions 4.2, 6.2, 1.5, and 1.6 are not on it), every cargo tank used for hazmat whether loaded or empty, and the others in 392.10(a). Exceptions in 392.10(b), such as an "Exempt" sign or a green signal <span class="cite">392.10</span></li>
+    <li><b>Fire extinguisher:</b> a power unit carrying placarded hazmat needs an extinguisher rated 10 B:C or more <span class="cite">393.95(a)</span></li>
+    <li><b>Routing and other rules:</b> read Part 397 before writing a route plan or policy</li>
+  </ul>
+</section>
+
+<!-- CRASH AND TESTING -->
+<section id="acc" class="hidden" data-title="Crash and testing">
+  <h2>Crash: steps and post-accident testing</h2>
+  <p class="cite">49 CFR 382.303, 390.15, 390.5T; hazmat 171.15, 171.16</p>
+  <h3>Is it an "accident"?</h3>
+  <p>A CMV crash on a highway with a <b>death</b>, an <b>injury treated away from the scene</b>, or a vehicle <b>towed for disabling damage</b>. Getting on or off a stopped vehicle, or only loading or unloading cargo, does not count. <span class="cite">390.5T</span></p>
+  <p>A death within 30 days of the crash counts as a death, so a crash can become an "accident" later. Write down what you decided and when. <span class="cite">390.5T</span></p>
+  <h3>Post-accident test decision</h3>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Result</th><th>Our driver cited?</th><th>Test?</th></tr></thead>
+    <tr><td data-label="Result">Death</td><td data-label="Our driver cited?">Yes or no</td><td data-label="Test?"><b>Yes</b>, alcohol and drugs</td></tr>
+    <tr><td data-label="Result">Injury treated away from scene</td><td data-label="Our driver cited?">Yes, moving violation</td><td data-label="Test?"><b>Yes</b>: alcohol if cited within 8 hours, drugs if cited within 32 hours</td></tr>
+    <tr><td data-label="Result">Injury treated away from scene</td><td data-label="Our driver cited?">Not cited (yet)</td><td data-label="Test?">Not now. If cited within 8 hours, test for alcohol; within 32 hours, test for drugs. Keep the clocks running</td></tr>
+    <tr><td data-label="Result">Disabling damage, towed</td><td data-label="Our driver cited?">Yes, moving violation</td><td data-label="Test?"><b>Yes</b>: alcohol if cited within 8 hours, drugs if cited within 32 hours</td></tr>
+    <tr><td data-label="Result">Disabling damage, towed</td><td data-label="Our driver cited?">Not cited (yet)</td><td data-label="Test?">Not now. If cited within 8 hours, test for alcohol; within 32 hours, test for drugs. Keep the clocks running</td></tr>
+  </table></div>
+  <ul>
+    <li>Alcohol: if not done within 2 hours, write down why; stop trying at 8 hours and write down why. Drugs: stop trying at 32 hours and write down why. <span class="cite">382.303(d)</span></li>
+    <li>Driver drinks no alcohol for 8 hours or until tested <span class="cite">382.209</span>, and must stay available or may be treated as refusing <span class="cite">382.303(e)</span></li>
+    <li>Police tests can count if they meet the rule and you get the results <span class="cite">382.303(g)</span></li>
+  </ul>
+  <h3>Crash steps</h3>
+  <div class="checklist" data-key="acc">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Secure the scene, call 911, give aid within training, keep people away from any spilled material</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Hazmat involved: use the ERG and the Spill and reporting page. Check the NRC 12-hour criteria <span class="cite">171.15</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver calls dispatch and the safety lead</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Decide on testing with the table above and note the clock times</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Collect: police report number, photos, witness names, ELD records for the day and prior 7 days, DVIRs, shipping papers or manifest</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Accident register entry if it meets the definition; keep it and all government and insurer reports 3 years <span class="cite">390.15(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Any hazardous waste discharge in transport: DOT Form 5800.1 within 30 days <span class="cite">171.16(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Notify the insurer per the policy. Review the driver's file and hours around the crash. Fix causes</span></label>
+  </div>
+  <h3>Other test types (quick)</h3>
+  <ul>
+    <li><b>Pre-employment:</b> verified negative drug result before the first safety-sensitive work <span class="cite">382.301</span>; full Clearinghouse query <span class="cite">382.701(a)</span></li>
+    <li><b>Random:</b> 2026 minimum rates 50 percent drugs, 10 percent alcohol <span class="cite">382.305; DOT ODAPC</span></li>
+    <li><b>Reasonable suspicion:</b> trained supervisor; the person who decides on the alcohol test may not give it. Alcohol test: if not done within 2 hours write down why, stop at 8 hours. Written record of what was seen, signed within 24 hours or before test results are released, whichever comes first <span class="cite">382.307(c), (e), (f); 382.603</span></li>
+    <li><b>Follow-up:</b> at least 6 in the first 12 months back; random tests do not count toward them <span class="cite">40.307(d); 40.309(c)</span></li>
+  </ul>
+</section>
+
+<!-- DEADLINES -->
+<section id="dates" class="hidden" data-title="Deadlines and records">
+  <h2>Deadlines and record retention</h2>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>What</th><th>Deadline or keep</th></tr></thead>
+    <tr><td data-label="What">Hire MVRs</td><td data-label="Deadline or keep">Within 30 days of start <span class="cite">391.23(a)(1), (b)</span></td></tr>
+    <tr><td data-label="What">Prior employer safety history (3 years)</td><td data-label="Deadline or keep">Investigate and file within 30 days of start <span class="cite">391.23(a)(2), (c)</span></td></tr>
+    <tr><td data-label="What">Annual MVR and review</td><td data-label="Deadline or keep">At least every 12 months <span class="cite">391.25</span></td></tr>
+    <tr><td data-label="What">Medical certification</td><td data-label="Deadline or keep">No more than 24 months; go by the expiration date shown <span class="cite">391.45</span></td></tr>
+    <tr><td data-label="What">DQ file</td><td data-label="Deadline or keep">Employment plus 3 years; annual MVRs, review notes, med certs may be pulled 3 years after done <span class="cite">391.51(c), (d)</span></td></tr>
+    <tr><td data-label="What">Logs and supporting documents</td><td data-label="Deadline or keep">6 months <span class="cite">395.8(k)(1)</span></td></tr>
+    <tr><td data-label="What">Short-haul time records</td><td data-label="Deadline or keep">6 months <span class="cite">395.1(e)(1)</span></td></tr>
+    <tr><td data-label="What">DVIR and repair certification</td><td data-label="Deadline or keep">3 months <span class="cite">396.11(a)(4)</span></td></tr>
+    <tr><td data-label="What">Roadside report (vehicle)</td><td data-label="Deadline or keep">Certify within 15 days; keep 12 months <span class="cite">396.9(d)(3)</span></td></tr>
+    <tr><td data-label="What">Annual inspection report</td><td data-label="Deadline or keep">14 months <span class="cite">396.21(b)</span></td></tr>
+    <tr><td data-label="What">Annual inspector qualifications</td><td data-label="Deadline or keep">While inspecting, plus 1 year <span class="cite">396.19(b)</span></td></tr>
+    <tr><td data-label="What">Maintenance records</td><td data-label="Deadline or keep">1 year, plus 6 months after the vehicle leaves <span class="cite">396.3(c)</span></td></tr>
+    <tr><td data-label="What">Accident register</td><td data-label="Deadline or keep">3 years <span class="cite">390.15(b)</span></td></tr>
+    <tr><td data-label="What">Clearinghouse limited query</td><td data-label="Deadline or keep">Every CDL driver at least once a year <span class="cite">382.701(b)(1)</span></td></tr>
+    <tr><td data-label="What">Full query after a limited query shows a record</td><td data-label="Deadline or keep">Within 24 hours, or the driver is off safety-sensitive work <span class="cite">382.701(b)(3)</span></td></tr>
+    <tr><td data-label="What">Employer report to Clearinghouse</td><td data-label="Deadline or keep">By close of the 3rd business day <span class="cite">382.705(b)</span></td></tr>
+    <tr><td data-label="What">Hazmat employee training</td><td data-label="Deadline or keep">Within 90 days of hire or job change (supervised until then); every 3 years after <span class="cite">172.704(c)</span></td></tr>
+    <tr><td data-label="What">Hazmat training record</td><td data-label="Deadline or keep">Covers the past 3 years; kept during employment and 90 days after <span class="cite">172.704(d)</span></td></tr>
+    <tr><td data-label="What">Hazardous waste shipping papers</td><td data-label="Deadline or keep">Shipper: 3 years (other hazmat 2 years) <span class="cite">172.201(e); manifests 172.205(e)</span>. Carrier: 3 years for hazardous waste, 1 year for other hazmat, from acceptance, with the date accepted <span class="cite">177.817(f)</span></td></tr>
+    <tr><td data-label="What">PHMSA registration</td><td data-label="Deadline or keep">Runs July 1 to June 30; keep statement and certificate 3 years <span class="cite">107.608(a); 107.620</span></td></tr>
+    <tr><td data-label="What">5800.1 hazmat incident report</td><td data-label="Deadline or keep">Within 30 days; keep a copy 2 years <span class="cite">171.16</span></td></tr>
+  </table></div>
+</section>
+
+<!-- SHIPPING PAPERS -->
+<section id="papers" class="hidden" data-title="Shipping papers">
+  <h2>Shipping papers and the manifest</h2>
+  <p class="cite">49 CFR 172.200 to 172.205; 40 CFR 262.20</p>
+  <h3>Basic description, in this order</h3>
+  <ol>
+    <li>ID number (UN or NA)</li>
+    <li>Proper shipping name (with "Waste" in front for hazardous waste, unless the name already has it)</li>
+    <li>Hazard class or division, with any subsidiary class in parentheses</li>
+    <li>Packing group (Roman numeral, may have "PG" in front)</li>
+  </ol>
+  <p>Nothing else goes between them, except technical names in parentheses after the shipping name. Example: <b>UN1993, Waste Flammable liquids, n.o.s. (Toluene, Xylene), 3, PG II</b> <span class="cite">172.202(a), (b), (d); 172.101(c)(9)</span></p>
+  <ul>
+    <li>Technical names in parentheses for entries marked "G" in the Table <span class="cite">172.203(k)</span></li>
+    <li>"RQ" when a package holds a hazardous substance at or above its reportable quantity <span class="cite">172.203(c)(2)</span>. If the shipping name does not name the hazardous substance, add its name in parentheses with the basic description; for two or more, name at least the two with the lowest RQs; for hazardous waste the EPA waste code (for example D001) may be used <span class="cite">172.203(c)(1)</span>. RQ list: Appendix A to 172.101 (on December 2, 2026 it becomes a pointer to 40 CFR 302.4, Table 302.4; from then on, use EPA's table)</li>
+    <li>Total quantity and number and type of packages <span class="cite">172.202(a)</span></li>
+    <li>Hazmat listed first, or in a contrasting color, or marked with X in an "HM" column if mixed with non-hazmat <span class="cite">172.201(a)(1)</span></li>
+    <li>Emergency response phone number, monitored at all times the material is in transport, including storage incidental to transport <span class="cite">172.604(a)</span></li>
+    <li>Shipper's certification signed; hazardous waste does not get the private carrier exception <span class="cite">172.204(b)</span></li>
+    <li>Hazardous waste moves on the Uniform Hazardous Waste Manifest, EPA Form 8700-22, which can serve as the shipping paper <span class="cite">172.205(a), (h); 40 CFR 262.20</span></li>
+  </ul>
+  <p>Hazardous waste with no other DOT class ships as Class 9: "Hazardous waste, liquid, n.o.s.", NA3082, 9, PG III, or "Hazardous waste, solid, n.o.s.", NA3077, 9, PG III, with technical names. Domestically the UN3082 or UN3077 entries may also be used; use the UN entries for international shipments. Check the current Table row. <span class="cite">172.101; PHMSA interpretation 15-0227R</span></p>
+
+  <h3>Manifest review checklist</h3>
+  <div class="checklist" data-key="manifest">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Current EPA Form 8700-22, printed as a four-copy form <span class="cite">40 CFR 262.21(f)(5)</span>, or an e-Manifest record <span class="cite">262.20(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Generator name, addresses, phone, and EPA ID filled in and matching the profile</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Each transporter's name and EPA ID</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Designated facility name, address, phone, and EPA ID correct</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Emergency response phone number present <span class="cite">172.604</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Each line: ID number, proper shipping name (with "Waste" and technical names if needed), class, PG, in order <span class="cite">172.202(b); 172.203(k)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>"RQ" where needed, with the hazardous substance name or waste code if the shipping name does not name it <span class="cite">172.203(c)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Number and type of containers, total quantity, and units</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>EPA waste codes match the profile</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Generator certification signed <span class="cite">172.204; 40 CFR 262.23</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Each transporter signed and dated at pickup</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>On receipt at a permitted facility: count and type match (any drum count difference is a significant discrepancy); discrepancies noted on each copy <span class="cite">40 CFR 264.71(a)(2)(ii); 264.72</span></span></label>
+  </div>
+  <p>Unresolved discrepancy at a permitted facility: if not settled within 20 days of receiving the waste, a Discrepancy Report goes into e-Manifest right away. Since December 1, 2025 EPA no longer accepts mailed paper reports; the older letter route in 264.72(c)(1) is still in the text, so check your permit <span class="cite">40 CFR 264.72(c)</span>.</p>
+</section>
+
+<!-- PLACARDS -->
+<section id="plac" class="hidden" data-title="Placards">
+  <h2>Placards</h2>
+  <p class="cite">49 CFR 172.504, 172.505, 172.514</p>
+  <p>A vehicle with hazmat is placarded on <b>each side and each end</b> per Tables 1 and 2, unless an exception applies. <span class="cite">172.504(a)</span></p>
+  <h3>Table 1: placard any amount</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Material</th><th>Placard</th></tr></thead>
+    <tr><td>1.1</td><td>EXPLOSIVES 1.1</td></tr>
+    <tr><td>1.2</td><td>EXPLOSIVES 1.2</td></tr>
+    <tr><td>1.3</td><td>EXPLOSIVES 1.3</td></tr>
+    <tr><td>2.3</td><td>POISON GAS</td></tr>
+    <tr><td>4.3</td><td>DANGEROUS WHEN WET</td></tr>
+    <tr><td>5.2 Type B, temperature controlled</td><td>ORGANIC PEROXIDE</td></tr>
+    <tr><td>6.1 material poisonous by inhalation (see 171.8)</td><td>POISON INHALATION HAZARD</td></tr>
+    <tr><td>7, Radioactive Yellow III label only</td><td>RADIOACTIVE (also required for some other Class 7 shipments; read the Table 1 note)</td></tr>
+  </table></div>
+  <h3>Table 2: placard at 1,001 lb or more</h3>
+  <p>Non-bulk packages only. Count the aggregate gross weight (package plus contents) of Table 2 material on the vehicle. <span class="cite">172.504(c)</span></p>
+  <div class="tbl"><table>
+    <thead><tr><th>Material</th><th>Placard</th></tr></thead>
+    <tr><td>1.4, 1.5, 1.6</td><td>EXPLOSIVES 1.4, 1.5, 1.6</td></tr>
+    <tr><td>2.1</td><td>FLAMMABLE GAS</td></tr>
+    <tr><td>2.2</td><td>NON-FLAMMABLE GAS</td></tr>
+    <tr><td>3</td><td>FLAMMABLE</td></tr>
+    <tr><td>Combustible liquid</td><td>COMBUSTIBLE</td></tr>
+    <tr><td>4.1</td><td>FLAMMABLE SOLID</td></tr>
+    <tr><td>4.2</td><td>SPONTANEOUSLY COMBUSTIBLE</td></tr>
+    <tr><td>5.1</td><td>OXIDIZER</td></tr>
+    <tr><td>5.2 (other than Type B temperature controlled)</td><td>ORGANIC PEROXIDE</td></tr>
+    <tr><td>6.1 (other than inhalation hazard)</td><td>POISON</td></tr>
+    <tr><td>6.2</td><td>None</td></tr>
+    <tr><td>8</td><td>CORROSIVE</td></tr>
+    <tr><td>9</td><td>CLASS 9 (not required in domestic transport)</td></tr>
+  </table></div>
+  <h3>Key rules</h3>
+  <ul>
+    <li>The 1,001 lb exception <b>never</b> applies to bulk packagings or to materials that need a 172.505 subsidiary placard <span class="cite">172.504(c)</span></li>
+    <li>Mixed Table 2 non-bulk load: one DANGEROUS placard may replace the separate placards, but any category that reaches 2,205 lb (1,000 kg) loaded at one facility needs its own placard <span class="cite">172.504(b)</span></li>
+    <li>Class 9 placard not required in domestic transport. A bulk Class 9 packaging still needs its ID number marked <span class="cite">172.504(f)(9)</span></li>
+    <li>Subsidiary placards: a material poisonous by inhalation also gets POISON INHALATION HAZARD or POISON GAS; a material with a dangerous when wet subsidiary hazard gets DANGEROUS WHEN WET; uranium hexafluoride at 1,001 lb or more gets CORROSIVE and POISON <span class="cite">172.505</span></li>
+    <li><b>Empty bulk packaging</b> (tank, tote, bulk bag) stays placarded unless it is cleaned of residue and purged of vapors; refilled with a material needing different or no placards so the residue is no longer hazardous; holds only Class 9 hazardous substance residue under the RQ per 173.29(b)(1); or is an empty IBC shipped under 173.29(d) <span class="cite">172.514(b)</span></li>
+    <li>Non-bulk packages holding only the residue of Table 2 material need not be counted toward the Table 2 weight, except material subject to 172.505 <span class="cite">172.504(d)(1)</span></li>
+    <li>Combustible liquid in non-bulk packages needs no placard <span class="cite">172.500(b)(5)</span>, but a combustible liquid that is a hazardous waste still needs shipping papers and marks <span class="cite">173.150(f)</span></li>
+    <li>You may placard when not required, as long as the placard matches the hazard <span class="cite">172.502(c)</span></li>
+  </ul>
+
+  <h3>Placard helper</h3>
+  <div class="warn"><b>Rough check only.</b> It does not apply every exception (limited quantities, special permits, Class 7 notes, and others). Confirm against the 172.504 and 172.505 text (keep a printed copy with the 177.848 table) before the truck moves. Answers clear when you go to another section, reload, or come back after more than 1 hour away. Nothing is saved.</div>
+  <fieldset id="ph">
+    <legend>1. Anything from Table 1 on the vehicle?</legend>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="EXPLOSIVES 1.1, 1.2, or 1.3"> Division 1.1, 1.2, or 1.3</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="POISON GAS"> Division 2.3</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="DANGEROUS WHEN WET"> Division 4.3</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="ORGANIC PEROXIDE"> Division 5.2 Type B, temperature controlled</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="POISON INHALATION HAZARD"> 6.1 poisonous by inhalation</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="t1" value="RADIOACTIVE"> Class 7 with Yellow III label</label>
+  </fieldset>
+  <fieldset>
+    <legend>2. Subsidiary hazard?</legend>
+    <label class="opt"><input autocomplete="off" type="checkbox" id="subPIH"> Any material whose shipping description says inhalation hazard (172.505(a))</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" id="subDWW"> Any material with a dangerous when wet subsidiary hazard (172.505(c))</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" id="subUF6"> 1,001 lb (454 kg) or more gross of uranium hexafluoride (172.505(b))</label>
+  </fieldset>
+  <fieldset>
+    <legend>3. Any bulk packaging? Tick every kind on the vehicle</legend>
+    <p class="cite" style="margin:4px 0">Bulk means: liquids, capacity over 119 gal (450 L); solids, net mass over 882 lb (400 kg) and capacity over 119 gal; gases, water capacity over 1,000 lb (454 kg). A Large Packaging holding inner packagings is also bulk. <b>A tote (IBC) over 119 gal, such as a 275 or 330 gal tote, holding a liquid is bulk; holding a solid, it is bulk only if the net mass is over 882 lb.</b> Read the full definition in 171.8.</p>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="bk" value="none"> No bulk packaging</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="bk" value="hm"> Yes, holding hazmat other than Class 9 or Division 6.2, or emptied but not cleaned and purged</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="bk" value="c9"> Yes, holding Class 9</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="bk" value="ibc"> Yes, empty IBCs shipped under 173.29(d)</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" class="bk" value="d62"> Yes, holding Division 6.2</label>
+  </fieldset>
+  <fieldset>
+    <legend>4. Non-bulk Table 2 weight (pounds)</legend>
+    <label for="w2" class="fl">Total gross lb of all non-bulk Table 2 material on the vehicle, all categories added together, <u>not</u> counting Class 9, bulk packagings, or inhalation hazard material (step 2, first box). Count dangerous when wet subsidiary material and uranium hexafluoride too (to be safe: PHMSA's letter 98-0424 excludes only inhalation hazard material)</label>
+    <input id="w2" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    <label for="w9" class="fl">Class 9 only: gross lb of non-bulk Class 9 (this box is only for Class 9; everything else goes in the box above)</label>
+    <input id="w9" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    <p class="cite">Gross means each package's own weight plus its contents, including any non-hazardous items packed in the same box. The manifest often shows net weight or gallons; add the drum or container weight. Pounds, not kg or tons. Use a period for decimals (1500.5, not 1.500,5). The rule is set in kilograms: 454 kg is 1,000.9 lb and 1,000 kg is 2,204.6 lb, so the helper uses those. Leave out Division 6.2, combustible liquid in non-bulk, limited quantities marked as such, and non-bulk packages holding only residue (unless the material is subject to 172.505).</p>
+    <p class="fl" style="margin-top:10px">How many Table 2 categories are in that weight?</p>
+    <label class="opt"><input autocomplete="off" type="radio" name="cats" value="one"> One category</label>
+    <label class="opt"><input autocomplete="off" type="radio" name="cats" value="multi" id="mixed"> More than one category (for example flammable and corrosive)</label>
+    <label class="opt"><input autocomplete="off" type="checkbox" id="big"> 2,205 lb (1,000 kg) or more of at least one category was loaded at one loading facility (for example, at our dock)</label>
+  </fieldset>
+  <div class="row"><button class="btn primary" id="placGo" type="button">Check placards</button><button class="btn" id="placClear" type="button">Clear</button></div>
+  <div id="placOut" aria-live="polite"></div>
+</section>
+
+<!-- MARKING AND LABELS -->
+<section id="mark" class="hidden" data-title="Marking and labels">
+  <h2>Marking and labeling</h2>
+  <p class="cite">49 CFR Part 172 subparts D and E; 40 CFR 262.32</p>
+  <h3>Non-bulk packages (drums, pails, small totes)</h3>
+  <div class="checklist" data-key="nbmark">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Proper shipping name and ID number <span class="cite">172.301(a)(1)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Technical names if the entry needs them <span class="cite">172.301(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Consignee or consignor name and address (with exceptions) <span class="cite">172.301(d)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>"RQ" if it holds a hazardous substance at or above its reportable quantity; if the shipping name does not name the substance, its name in parentheses (for two or more, at least the two with the lowest RQs; for hazardous waste the waste code may be used) <span class="cite">172.324</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Orientation arrows, up, on combination packages with liquid inner packagings and on vented packages (with exceptions) <span class="cite">172.312</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>"Inhalation Hazard" mark for inhalation hazard materials unless the label already says it <span class="cite">172.313</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Labels from column 6 of the Table, primary and subsidiary, near the shipping name mark <span class="cite">172.400, 172.406</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Every mark durable, in English, on a contrasting background, not covered by labels <span class="cite">172.304(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>EPA marking on containers of 119 gallons or less: "HAZARDOUS WASTE, Federal Law Prohibits Improper Disposal..." statement, generator name and address, generator EPA ID, manifest tracking number, EPA waste numbers <span class="cite">40 CFR 262.32(b)</span></span></label>
+  </div>
+  <p>Limited quantities and some other excepted packages do not need labels. Check the exact exception in 172.400a and Part 173.</p>
+  <h3>Bulk packagings (tanks, large totes, roll-offs with bulk waste)</h3>
+  <ul>
+    <li>ID number marked per 172.332 <span class="cite">172.302(a)</span></li>
+    <li>1,000 gallons or more: ID number on each side and each end. Less than 1,000 gallons: two opposing sides <span class="cite">172.302(a)</span></li>
+    <li>ID number goes on an orange panel, on the placard, or on a white square-on-point display <span class="cite">172.332, 172.336</span></li>
+    <li>If the bulk packaging's ID number cannot be seen from outside the vehicle, the vehicle is marked with it on each side and each end <span class="cite">172.331(c)</span></li>
+    <li>No ID number on a RADIOACTIVE, EXPLOSIVES, DANGEROUS, or subsidiary placard <span class="cite">172.334(a)</span></li>
+    <li>Orange panel numbers: black, 100 mm (3.9 in) high <span class="cite">172.332</span></li>
+  </ul>
+  <h3>Yard marking (not shipping)</h3>
+  <p>Large quantity generator accumulation containers: "Hazardous Waste", an indication of the hazards, and the accumulation start date <span class="cite">40 CFR 262.17(a)(5)</span>. Permitted storage follows the facility permit.</p>
+</section>
+
+<!-- LOAD CHECK -->
+<section id="load" class="hidden" data-title="Load check">
+  <h2>Load check before the truck leaves</h2>
+  <p>Ticks here are for this load only and clear when the page is closed or reloaded. They are a working aid, not a record: sign the outbound check on your site form.</p>
+  <div class="checklist" data-key="load">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Manifest or shipping paper reviewed (see the Shipping papers checklist), signed, with the emergency phone, kept where the driver can reach it <span class="cite">172.202, 172.204, 172.604; 177.817(e)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Emergency response information (such as the ERG) kept where the shipping paper is; a paper copy is good practice even if you also have it electronically <span class="cite">172.602</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Packages on the truck match the manifest: count, container type, and weights (site practice; the paper must show number and type of packages and total quantity, 172.202(a))</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Every package closed, not leaking, not damaged <span class="cite">173.24(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Every package has its DOT marks and labels, and the EPA hazardous waste marking on containers of 119 gallons or less <span class="cite">Part 172 D and E; 262.32</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Segregation checked pair by pair against a current printed 177.848 table, by package labels including subsidiary labels: no X pairs, O pairs separated so leaks cannot mix, special rules applied. No table in hand: do not release (site practice) <span class="cite">177.848</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Placards confirmed against 172.504 and 172.505 (the helper is a rough check); on each side and each end, right way up, clean, visible <span class="cite">172.504; 172.516</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Bulk: ID numbers on placards or orange panels <span class="cite">172.302, 172.332</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Packages secured against shifting; valves and fittings protected <span class="cite">177.834(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Cargo firmly immobilized or secured; tiedowns with an aggregate working load limit of at least half the cargo weight, and at least the minimum number of tiedowns <span class="cite">393.106(b), (d); 393.110</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Liquid packages with orientation arrows loaded arrows up and kept that way <span class="cite">172.312; 177.834(b)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver: CDL with H (X for a hazmat tank) when the load needs placards <span class="cite">383.93</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver: hazmat training current <span class="cite">172.704</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver: medical certification current <span class="cite">391.41(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver: ELD logged in, if required <span class="cite">395.8</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Driver: last DVIR reviewed and signed, with repairs certified, if one was required <span class="cite">396.13</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Truck: annual inspection current <span class="cite">396.17</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Truck: PHMSA registration certificate on board, if required <span class="cite">107.620</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Truck: fire extinguisher rated 10 B:C or more, if placarded <span class="cite">393.95(a)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Outbound check signed on the site form and kept with the manifest copy</span></label>
+  </div>
+</section>
+
+<!-- SEGREGATION -->
+<section id="seg" class="hidden" data-title="Segregation">
+  <h2>Segregation on the truck</h2>
+  <p class="cite">49 CFR 177.848; 173.12(e); 173.21(e)</p>
+  <div class="warn"><b>This tool does not carry the full 177.848 table.</b> Print the current 49 CFR 177.848 from ecfr.gov, including the table in (d) and the notes in (c) and (e), and keep a copy at the dock and in the truck. Read the table by the labels on the packages, including subsidiary labels. <b>No table in hand: do not release the load (site practice).</b></div>
+  <ul>
+    <li>Applies to packages that must be labeled or placarded, compartments of a multi-compartment cargo tank (see 173.33), and portable tanks loaded in a vehicle or freight container <span class="cite">177.848(a)</span></li>
+    <li>Find both classes in the table. <b>Blank:</b> no limit. <b>X:</b> may not be loaded, carried, or stored together in the same vehicle. <b>O:</b> together only if separated so leaks cannot mix <span class="cite">177.848(e)</span></li>
+    <li>Distance on the same trailer does not fix an X.</li>
+    <li>When a subsidiary label is required, segregate by the subsidiary hazard too if that is stricter. Materials of the same class may be stored together without regard to a subsidiary hazard only if they cannot react dangerously with each other (causing combustion, dangerous heat, flammable, poisonous, or asphyxiant gases, or corrosive or unstable materials) <span class="cite">177.848(e)(6)</span></li>
+  </ul>
+  <h3>Special rules, always</h3>
+  <ul>
+    <li>Cyanides or cyanide mixtures may not ride with acids if mixing would make hydrogen cyanide</li>
+    <li>Division 4.2 may not ride with Class 8 liquids</li>
+    <li>Division 6.1 PG I Zone A may not ride with Class 3, Class 8 liquids, or Divisions 4.1, 4.2, 4.3, 5.1, 5.2</li>
+    <li>Class 8 liquids may not be loaded above or adjacent to Class 4 or Class 5 material, except a shipper's truckload when it is known the mix would not cause fire or a dangerous heat or gas reaction <span class="cite">177.848(e)(3)</span></li>
+  </ul>
+  <p class="cite">177.848(c). Lab packs that meet 173.12(b) have their own exception from the 177.848(d) table only when blocked and braced with incompatibles at least 4 ft (1.2 m) apart, kept at least 4 in (100 mm) off the floor, and with no Class 1, Class 7, or uncontainerized hazmat in the same vehicle. This tool keeps the special rules above for lab packs; 173.12(e)(2) to (4) allow narrow alternatives, so read them first <span class="cite">173.12(e)</span></p>
+  <div class="warn"><b>Same class is not always safe.</b> Acids and bases are both Class 8 and the table will not stop them. Materials that react dangerously may not share a package <span class="cite">173.21(e)</span>. Use the site compatibility rules too.</div>
+</section>
+
+<!-- CLASSES -->
+<section id="classes" class="hidden" data-title="Hazard classes">
+  <h2>Hazard classes and divisions</h2>
+  <p class="cite">49 CFR 173.2 and the class definition sections (common names shown)</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Class</th><th>Name</th></tr></thead>
+    <tr><td>1.1 to 1.6</td><td>Explosives</td></tr>
+    <tr><td>2.1</td><td>Flammable gas</td></tr>
+    <tr><td>2.2</td><td>Non-flammable, non-poisonous compressed gas</td></tr>
+    <tr><td>2.3</td><td>Poisonous (toxic) gas</td></tr>
+    <tr><td>3</td><td>Flammable liquid (combustible liquid, domestic)</td></tr>
+    <tr><td>4.1</td><td>Flammable solid</td></tr>
+    <tr><td>4.2</td><td>Spontaneously combustible</td></tr>
+    <tr><td>4.3</td><td>Dangerous when wet</td></tr>
+    <tr><td>5.1</td><td>Oxidizer</td></tr>
+    <tr><td>5.2</td><td>Organic peroxide</td></tr>
+    <tr><td>6.1</td><td>Poisonous (toxic) material</td></tr>
+    <tr><td>6.2</td><td>Infectious substance</td></tr>
+    <tr><td>7</td><td>Radioactive</td></tr>
+    <tr><td>8</td><td>Corrosive</td></tr>
+    <tr><td>9</td><td>Miscellaneous (includes hazardous wastes that meet no other class)</td></tr>
+  </table></div>
+  <p><b>Packing groups:</b> PG I great danger, PG II medium, PG III minor. The PG for a listed material is in column 5 of the Hazardous Materials Table. <span class="cite">172.101(f)</span></p>
+  <p>Classifying a waste stream is the generator's and facility's call, from the profile, SDS, lab data, and the Table. Never guess a shipping name from a label photo.</p>
+</section>
+
+<!-- CONTAINERS -->
+<section id="cont" class="hidden" data-title="Container checks">
+  <h2>Container checks</h2>
+  <h3>Before a package ships</h3>
+  <ul>
+    <li>No identifiable release under normal transport conditions <span class="cite">173.24(b)(1)</span></li>
+    <li>Leaking or damaged package: overpack in a salvage drum: UN 1A2, 1B2, 1N2, or 1H2, removable head, compatible with the contents, tested for PG III or better and for leakproofness at 20 kPa (3 psig), 450 L (119 gal) or less; enough compatible absorbent so no free liquid remains; marked with the proper shipping name of the contents and the consignee's name and address, plus "SALVAGE" in letters at least 12 mm high <span class="cite">173.3(c)(1) to (3)</span></li>
+    <li>Reusing a used drum for waste to disposal: highway only, waits at least 24 hours after closing and is checked leak-free right before shipping, and the other 173.12(c) conditions <span class="cite">173.12(c)</span></li>
+  </ul>
+  <h3>Weekly container inspection</h3>
+  <p>At least weekly: large quantity generator central accumulation areas <span class="cite">40 CFR 262.17(a)(1)(v)</span>, small quantity generator areas <span class="cite">262.16(b)(2)(iv)</span>, and permitted container storage areas <span class="cite">264.174</span>. Use the form your permit requires.</p>
+  <div class="checklist" data-key="weekly" data-persist="1">
+    <div class="cl-head"><span class="cl-count"></span><button class="btn cl-reset" type="button">Clear checks</button><span class="cl-stale"></span><span class="cl-store"></span></div>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Every container closed, except while adding or removing waste <span class="cite">262.17(a)(1)(iv); 264.173</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>No leaks, drips, bulging, heavy rust, dented seams, or cracked plastic</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Labels and markings legible: "Hazardous Waste", hazards, start date (generator areas), DOT marks on anything staged to ship</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Aisle space and stacking per the permit</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Incompatibles separated: acids from bases, oxidizers from flammables, cyanides from acids, water-reactives kept dry <span class="cite">264.177</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Secondary containment clean, dry, no cracks (permitted areas holding only wastes with no free liquids may be exempt if sloped to drain or the containers are elevated, but not for F020 to F023, F026, F027; see 264.175(c), (d)) <span class="cite">264.175</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Spill kit, fire extinguishers, eyewash, and communication devices present and checked</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Ignitable or reactive waste at least 50 ft (15 m) from the property line: permitted storage, no exception <span class="cite">264.176</span>; large quantity generator areas, unless the fire code authority approves otherwise in writing <span class="cite">262.17(a)(1)(vi)</span></span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Accumulation dates inside the time limit (generator areas)</span></label>
+    <label class="ci"><input autocomplete="off" type="checkbox"><span>Log signed and dated, with each problem and its fix recorded on the site form</span></label>
+  </div>
+  <p>A leaking container: move the waste into a good container (or manage it another compliant way), and record the date and the fix. <span class="cite">262.17(a)(1)(ii); 264.171</span></p>
+  <p>Inspection records are kept at least 3 years <span class="cite">264.15(d)</span>. Items without a cite above are good practice; your permit may require more.</p>
+</section>
+
+<!-- SPILL -->
+<section id="spill" class="hidden" data-title="Spill and reporting">
+  <h2>Spill: first minutes</h2>
+  <div class="warn"><b>Follow your site emergency plan and the SDS.</b> This page is the first few minutes only. Only trained responders with the right PPE act on a release.</div>
+  <ol>
+    <li><b>Stop.</b> Do not walk into it. Warn people and move them upwind and uphill. Help people who can walk get out of the area.</li>
+    <li><b>Someone down or trapped in the release:</b> do not go in after them. Rescue is only for trained responders with the right breathing protection. Call 911.</li>
+    <li><b>Call 911 right away</b> for fire, injury, any release you are not trained and equipped to stop, or if you are not sure. In every case, call the site emergency coordinator per the plan.</li>
+    <li><b>Identify from a distance:</b> label, placard, shipping paper, markings. Look up the ID number in the ERG yellow pages (or the name in the blue pages), follow the orange guide and its isolation distance, and when the entry is highlighted use the green pages for the initial isolation and the downwind protective action distances. Call the emergency response phone number on the shipping paper for product help.</li>
+    <li><b>Give the details to 911 and the coordinator:</b> location, material, amount, injuries, still leaking or not.</li>
+    <li><b>Isolate as your plan and training allow.</b> Keep people out of the ERG isolation zone. Remove ignition sources for flammables if safe. Check the ERG guide and SDS before using water or absorbent: water reacts with dangerous when wet (4.3) material, and combustible absorbent is wrong for oxidizers.</li>
+    <li><b>Awareness-level staff</b> are trained to recognize the release and notify the proper authorities, and take no action beyond notifying <span class="cite">29 CFR 1910.120(q)(6)(i)</span>. At a TSD facility the emergency plan under 1910.120(p)(8) sets who responds.</li>
+    <li><b>Care for exposed people once they are out of the area:</b> eyewash or shower, remove contaminated clothing, SDS section 4, medical help.</li>
+    <li><b>Write down the times</b> of the release and of its discovery. Reporting clocks start at different points (occurrence, knowledge, or discovery).</li>
+  </ol>
+  <p><b>Our truck spilled hazardous waste in transport:</b> the transporter must take immediate action to protect people and the environment (such as notifying authorities and diking), report as required below, and clean up the discharge <span class="cite">40 CFR 263.30, 263.31</span>.</p>
+  <h3>Who to call and when</h3>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Report</th><th>When</th><th>Trigger</th></tr></thead>
+    <tr><td data-label="Report">National Response Center<br><a class="phone" href="tel:+18004248802">800-424-8802</a></td><td data-label="When">Immediately</td><td data-label="Trigger">Release of a hazardous substance at or above its RQ in any 24-hour period <span class="cite">40 CFR 302.6</span>. At a permitted facility, the contingency plan also calls for immediate notice to local authorities and the NRC when needed, and a written report within 15 days <span class="cite">40 CFR 264.56</span></td></tr>
+    <tr><td data-label="Report">National Response Center<br><a class="phone" href="tel:+18004248802">800-424-8802</a></td><td data-label="When">Immediately</td><td data-label="Trigger">Oil (diesel, used oil, any petroleum) discharged to water that causes a film or sheen upon or discoloration of the water or adjoining shorelines, or a sludge or emulsion under the surface or on the shoreline. Applies to the person in charge, including a truck. Also call IDEM <span class="cite">40 CFR 110.3; 110.6</span></td></tr>
+    <tr><td data-label="Report">National Response Center<br><a class="phone" href="tel:+18004248802">800-424-8802</a></td><td data-label="When">As soon as practical, no later than 12 hours</td><td data-label="Trigger">Because of hazmat in transportation, including loading, unloading, and temporary storage: a death; an injury needing hospital admission; public evacuation of 1 hour or more; a major road or facility closed 1 hour or more; flight pattern changed; certain radioactive, infectious, or marine pollutant releases; or anything the person in possession judges should be reported <span class="cite">171.15(b)</span></td></tr>
+    <tr><td data-label="Report">IDEM spill line<br><a class="phone" href="tel:+18882337745">888-233-7745</a><br><span class="cite">in-state calls, toll free, 24 hours</span><br><a class="phone" href="tel:+13172337745">317-233-7745</a><br><span class="cite">out-of-state calls, 24 hours</span></td><td data-label="When">As soon as possible, within 2 hours of discovery <span class="cite">327 IAC 2-6.1-7</span></td><td data-label="Trigger">Transport spills, any one of these: (1) a spill that damages waters so as to cause death or acute injury or illness to people or animals; (2) a spill that damages surface waters; (3) a spill to soil of a hazardous substance over 100 lb or its RQ (whichever is less), petroleum over 55 gal, or an objectionable substance; (4) any spill with no response done <span class="cite">327 IAC 2-6.1-6</span>. Facility spills have different soil triggers: <b>beyond</b> the facility boundary, a hazardous substance over 100 lb or its RQ (whichever is less), or petroleum over 55 gal; <b>within</b> the boundary, a hazardous substance at its RQ, or petroleum over 1,000 gal; plus water, wellhead area, and objectionable substance triggers, and any spill with no response done. Read 327 IAC 2-6.1-5 <span class="cite">327 IAC 2-6.1-5(4)(B), (4)(C), (5)</span>. Spills under 1 lb or 1 pint are excluded <span class="cite">327 IAC 2-6.1-3</span></td></tr>
+    <tr><td data-label="Report">LEPC and the Indiana Emergency Response Commission</td><td data-label="When">Immediately, then a written follow-up</td><td data-label="Trigger">Release from the facility of an extremely hazardous substance or CERCLA hazardous substance at or above its RQ with potential exposure off site. A transport release can be met by calling 911 <span class="cite">EPCRA 304; 40 CFR 355.30, 355.40, 355.42</span></td></tr>
+    <tr><td data-label="Report">IOSHA (Indiana OSHA)<br><a class="phone" href="tel:+13172322655">317-232-2655</a><br><span class="cite">business days</span><br><a class="phone" href="tel:+18003216742">800-321-6742</a><br><span class="cite">after hours</span></td><td data-label="When">Death: within 8 hours, by phone. In-patient hospitalization, amputation, or loss of an eye: within 24 hours, on IOSHA's online Serious Event Reporting Form (IOSHA's stated method, in.gov/dol/iosha). If you cannot use the form, call 800-321-6742 <span class="cite">29 CFR 1904.39(a)(3)</span></td><td data-label="Trigger">A work-related death within 30 days of the incident, or an in-patient hospitalization, amputation, or loss of an eye within 24 hours of the incident. A hospital stay only for observation or testing, with no formal admission, is not reportable <span class="cite">29 CFR 1904.39; in.gov/dol/iosha</span>. Indiana law also requires deaths and disasters (a disaster is the hospitalization of three or more persons) to be reported to the commissioner within 8 hours <span class="cite">IC 22-8-1.1-43.1(b)</span></td></tr>
+    <tr><td data-label="Report">DOT Form 5800.1 to PHMSA</td><td data-label="When">Within 30 days of discovery</td><td data-label="Trigger"><b>Any</b> discharge of hazardous waste in transport, any 171.15 event, and other 171.16 events. The small-spill exception does not cover hazardous waste <span class="cite">171.16(a), (d)</span></td></tr>
+  </table></div>
+  <p>Each person in physical possession of the hazmat at the time of the incident makes the 171.15 report <span class="cite">171.15(a)</span>. Also follow your permit contingency plan <span class="cite">40 CFR 264.56</span>.</p>
+  <p class="note"><b>TSD facility staff exposed to hazardous waste:</b> HAZWOPER training, 24 hours initial and 8 hours each year <span class="cite">29 CFR 1910.120(p)(7)</span>.</p>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="hidden" data-title="About and sources">
+  <h2>About this tool</h2>
+  <div class="warn"><b>Field aid only.</b> This tool is a field aid and quick reference. It is not legal advice and it does not replace the regulations, your company's policies and procedures, your permit, the SDS, or the ERG. Rules change often. Always confirm the current standard on the official source before you rely on it. The official sources are listed below.</div>
+  <p><b>Content checked:</b> November 26, 2026, against the eCFR (up to date as of October 23, 2026) plus the Federal Register through November 26, 2026. It includes the July 22, 2026 removal of the ELD user's manual from the cab (FR 2026-12448) and the September 3, 2026 PHMSA changes (electronic emergency response information, FR 2026-15808; electronic registration certificates, FR 2026-15813; empty IBC residue rules, FR 2026-15820). These 2026 changes are federal. Where a page mentions one, it says "federally"; where Indiana's adoption is not confirmed, keeping the older, stricter practice (paper copies, the ELD manual) does no harm. Anything that changed after that is not reflected. The Indiana texts (327 IAC 2-6.1, IC 8-2.1-24-18(f), IC 22-8-1.1-43.1) were read on the official state sites on November 26, 2026.</p>
+  <p><b>Watch for:</b> PHMSA moves the RQ list to 40 CFR 302.4 on December 2, 2026; EPA's proposed paper manifest sunset (not final); a revised DOT Form 5800.1 (not yet approved); a pending PHMSA answer on whether Class 9 weight counts toward 1,001 lb.</p>
+  <p><b>Privacy:</b> this tool holds only public rules and checklists. It contains no company data, needs no internet connection, and sends nothing anywhere. The only things it saves are the weekly container inspection ticks (with the time of the first tick) and your color choice, and those stay in this browser on this device. All other checklists are for one load, truck, or driver and clear when the page is closed or reloaded.</p>
+  <p><b>Ticks are not records.</b> They have no name or signature. Write results on your site forms.</p>
+  <div class="row"><button class="btn" id="clearAll" type="button">Clear all saved checks</button></div>
+
+  <h3>Official sources</h3>
+  <ul>
+    <li><b>Code of Federal Regulations (eCFR):</b> ecfr.gov. Title 49 (DOT: Parts 107 and 171 to 180 hazmat, Parts 382 to 397 motor carriers), Title 29 (OSHA), Title 40 (EPA)</li>
+    <li><b>OSHA:</b> osha.gov (29 CFR 1910.120 HAZWOPER, 1910.1200 HazCom)</li>
+    <li><b>IOSHA (Indiana OSHA):</b> in.gov/dol (Indiana Department of Labor)</li>
+    <li><b>FMCSA:</b> fmcsa.dot.gov; Clearinghouse: clearinghouse.fmcsa.dot.gov; DataQs: dataqs.fmcsa.dot.gov</li>
+    <li><b>PHMSA:</b> phmsa.dot.gov (hazmat rules, registration, interpretations, ERG)</li>
+    <li><b>DOT drug and alcohol (ODAPC):</b> transportation.gov/odapc</li>
+    <li><b>EPA:</b> epa.gov (RCRA, e-Manifest)</li>
+    <li><b>IDEM (Indiana environment):</b> in.gov/idem</li>
+    <li><b>Indiana Code and rules:</b> iga.in.gov (IC 8-2.1-24-18; 327 IAC 2-6.1; 329 IAC 3.1)</li>
+    <li><b>CVSA out of service criteria:</b> cvsa.org</li>
+  </ul>
+  <h3>How to use it</h3>
+  <ul>
+    <li>Tap a tile, or search from the home screen.</li>
+    <li>Tick boxes as you go. "Clear checks" asks for a second tap before it clears. Only the weekly container list is kept after the page closes; a red note shows when its ticks are more than 12 hours old.</li>
+    <li>Night button switches to dark colors; light colors read best in sun.</li>
+    <li>Save this file to your phone and open it in the browser. It works with no signal.</li>
+  </ul>
+</section>
+</main>
+<footer>Field aid only. Confirm the current rule before relying on it. Checked November 26, 2026.</footer>
+
+<script>
+(function(){
+  "use strict";
+  var PREFIX = "dothazfield.v2.";
+  var STALE_MS = 12 * 60 * 60 * 1000;
+  var resetPlac = null;
+  var CHECKED_ON = Date.UTC(2026, 10, 26);
+  if(Date.now() - CHECKED_ON > 183 * 24 * 60 * 60 * 1000){ document.getElementById("oldTool").classList.remove("hidden"); }
+  var canStore = (function(){
+    try { var k = PREFIX + "probe"; window.localStorage.setItem(k, "1"); var ok = window.localStorage.getItem(k) === "1"; window.localStorage.removeItem(k); return ok; } catch(e){ return false; }
+  })();
+  function sget(k){ try { return window.localStorage.getItem(PREFIX + k); } catch(e){ return null; } }
+  function sset(k, v){ try { window.localStorage.setItem(PREFIX + k, v); return true; } catch(e){ return false; } }
+  function sdel(k){ try { window.localStorage.removeItem(PREFIX + k); } catch(e){} }
+  if(!canStore){ document.getElementById("noStore").classList.remove("hidden"); }
+  try {
+    for(var i = window.localStorage.length - 1; i >= 0; i--){
+      var k = window.localStorage.key(i);
+      if(k && k.indexOf("dothazfield.") === 0 && k.indexOf(PREFIX) !== 0){ window.localStorage.removeItem(k); }
+    }
+  } catch(e){}
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
+  var backBtn = document.getElementById("backBtn");
+  var titleEl = document.getElementById("title");
+  var q = document.getElementById("q");
+  var results = document.getElementById("results");
+  var homeTiles = document.getElementById("homeTiles");
+
+  function clearSearch(){ q.value = ""; results.innerHTML = ""; homeTiles.classList.remove("hidden"); }
+  function show(id, push){
+    id = String(id || "").toLowerCase();
+    var target = document.getElementById(id);
+    if(!target || target.tagName !== "SECTION"){ target = document.getElementById("home"); id = "home"; }
+    sections.forEach(function(s){ s.classList.toggle("hidden", s !== target); });
+    titleEl.textContent = target.getAttribute("data-title") || "DOT and Hazmat Field Tool";
+    backBtn.hidden = (id === "home");
+    if(id !== "home"){ clearSearch(); }
+    if(id !== "plac" && typeof resetPlac === "function"){ resetPlac(); }
+    if(push){ try { history.pushState({s:id}, "", "#" + id); } catch(e){} }
+    window.scrollTo(0,0);
+    setTimeout(function(){ window.scrollTo(0,0); }, 0);
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest("[data-go]");
+    if(t){ ev.preventDefault(); show(t.getAttribute("data-go"), true); }
+  });
+  backBtn.addEventListener("click", function(){ show("home", false); try { history.replaceState({s:"home"}, "", "#home"); } catch(e){} });
+  window.addEventListener("popstate", function(){ show((location.hash || "#home").slice(1), false); });
+  window.addEventListener("hashchange", function(){ show((location.hash || "#home").slice(1), false); });
+
+  // Stacked table labels
+  Array.prototype.forEach.call(document.querySelectorAll("table.stack"), function(t){
+    var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function(th){ return th.textContent; });
+    Array.prototype.forEach.call(t.querySelectorAll("tr"), function(tr){
+      Array.prototype.forEach.call(tr.querySelectorAll("td"), function(td, i){
+        if(!td.hasAttribute("data-label") && heads[i]){ td.setAttribute("data-label", heads[i]); }
+      });
+    });
+  });
+
+  // Night mode
+  var nightBtn = document.getElementById("nightBtn");
+  function applyNight(on){
+    document.documentElement.classList.toggle("night", on);
+    nightBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    nightBtn.textContent = on ? "Day" : "Night";
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m){ m.setAttribute("content", on ? "#0d0d0d" : "#ffffff"); }
+  }
+  applyNight(sget("night") === "1");
+  nightBtn.addEventListener("click", function(){
+    var on = !document.documentElement.classList.contains("night");
+    applyNight(on);
+    if(!sset("night", on ? "1" : "0")){ document.getElementById("noStore").classList.remove("hidden"); }
+  });
+
+  // Two-tap confirm for destructive buttons
+  function confirmTap(btn, label, action){
+    var timer = null, base = btn.textContent, armedAt = 0;
+    btn.addEventListener("click", function(){
+      if(btn.classList.contains("armed")){
+        if(Date.now() - armedAt < 500){ return; }
+        clearTimeout(timer); btn.classList.remove("armed"); btn.textContent = base; action();
+      } else {
+        btn.classList.add("armed"); btn.textContent = label; armedAt = Date.now();
+        timer = setTimeout(function(){ btn.classList.remove("armed"); btn.textContent = base; }, 4000);
+      }
+    });
+  }
+
+  // Checklists: items keyed by their text, with the time of the last tick
+  function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+  var lists = Array.prototype.slice.call(document.querySelectorAll(".checklist"));
+  lists.forEach(function(list){
+    Array.prototype.forEach.call(list.querySelectorAll(".ci"), function(ci){
+      ci.setAttribute("data-id", hash(ci.textContent.replace(/\s+/g, " ").trim()));
+    });
+  });
+  function fmt(t){ try { return new Date(t).toLocaleString(); } catch(e){ return ""; } }
+  function updateList(list, savedAt){
+    var boxes = list.querySelectorAll(".ci input");
+    var n = 0;
+    Array.prototype.forEach.call(boxes, function(b){ if(b.checked){ n++; } b.closest(".ci").classList.toggle("done", b.checked); });
+    list.querySelector(".cl-count").textContent = n + " of " + boxes.length + " checked";
+    var st = list.querySelector(".cl-stale");
+    var old = persists(list) && n && (!savedAt || (Date.now() - savedAt) > STALE_MS);
+    st.textContent = old ? (savedAt ? ("Oldest tick is from " + fmt(savedAt) + ". Clear before a new check.") : "Ticks of unknown age. Clear before a new check.") : "";
+    list.querySelector(".cl-store").textContent = (!persists(list)) ? "" : (canStore ? "" : "Not saving: these ticks will be lost when the page closes.");
+  }
+  function readSaved(list){
+    var d = null;
+    try { d = JSON.parse(sget("cl." + list.getAttribute("data-key")) || "null"); } catch(e){ d = null; }
+    if(!d || typeof d !== "object" || !Array.isArray(d.ids)){ d = {ids: [], t: 0}; }
+    if(typeof d.t !== "number" || !isFinite(d.t) || d.t > Date.now() + 60000){ d.t = 0; }
+    var known = Array.prototype.map.call(list.querySelectorAll(".ci"), function(ci){ return ci.getAttribute("data-id"); });
+    d.ids = d.ids.filter(function(id){ return known.indexOf(id) !== -1; });
+    return d;
+  }
+  function persists(list){ return list.getAttribute("data-persist") === "1"; }
+  function loadList(list){
+    if(!persists(list)){ updateList(list, Date.now()); return; }
+    // storage failed: what is on screen is the only copy, so never overwrite it
+    if(!canStore){ updateList(list, list._memT || 0); return; }
+    var d = readSaved(list);
+    Array.prototype.forEach.call(list.querySelectorAll(".ci"), function(ci){
+      ci.querySelector("input").checked = d.ids.indexOf(ci.getAttribute("data-id")) !== -1;
+    });
+    updateList(list, d.t);
+  }
+  function saveList(list){
+    if(!persists(list)){ updateList(list, Date.now()); return; }
+    var ids = [];
+    Array.prototype.forEach.call(list.querySelectorAll(".ci"), function(ci){ if(ci.querySelector("input").checked){ ids.push(ci.getAttribute("data-id")); } });
+    var key = "cl." + list.getAttribute("data-key"), prev = readSaved(list);
+    // keep the time of the oldest tick in this run; a new run starts when the list was empty
+    var t = prev.ids.length ? prev.t : Date.now();
+    if(!ids.length){ sdel(key); t = 0; }
+    else if(!canStore || !sset(key, JSON.stringify({ids: ids, t: t}))){
+      canStore = false; document.getElementById("noStore").classList.remove("hidden");
+      t = list._memT || Date.now();
+    }
+    list._memT = ids.length ? t : 0;
+    updateList(list, t);
+  }
+  lists.forEach(function(list){
+    if(!persists(list)){ sdel("cl." + list.getAttribute("data-key")); }
+    loadList(list);
+    list.addEventListener("change", function(ev){ if(ev.target.matches(".ci input")){ saveList(list); } });
+    confirmTap(list.querySelector(".cl-reset"), "Tap again to clear", function(){
+      Array.prototype.forEach.call(list.querySelectorAll(".ci input"), function(b){ b.checked = false; });
+      saveList(list);
+    });
+  });
+  confirmTap(document.getElementById("clearAll"), "Tap again: clears every list and the color setting", function(){
+    lists.forEach(function(list){
+      Array.prototype.forEach.call(list.querySelectorAll(".ci input"), function(b){ b.checked = false; });
+      saveList(list);
+    });
+    sdel("night"); applyNight(false);
+  });
+
+  // Search (content only, titles ranked first)
+  var index = sections.filter(function(s){ return s.id !== "home"; }).map(function(s){
+    var c = s.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll(".cl-head, button, fieldset, #placOut, .row"), function(n){ n.parentNode.removeChild(n); });
+    var tx = c.textContent.replace(/\s+/g, " ").trim();
+    return { id: s.id, title: s.getAttribute("data-title"), text: tx, find: tx.toLowerCase().replace(/(\d),(\d)/g, "$1$2") };
+  });
+  function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  q.addEventListener("input", function(){
+    var term = q.value.trim().toLowerCase().replace(/,/g, "").slice(0, 100);
+    results.innerHTML = "";
+    homeTiles.classList.toggle("hidden", term.length > 0);
+    if(!term){ return; }
+    var words = term.split(/\s+/).filter(function(w){ return /[a-z0-9]/.test(w); });
+    if(!words.length){ results.innerHTML = "<p>Type a word or a number.</p>"; return; }
+    var hits = index.map(function(e){
+      var t = e.find, tl = e.title.toLowerCase(), score = 0, ok = true;
+      words.forEach(function(w){
+        var c = t.split(w).length - 1;
+        if(!c && tl.indexOf(w) === -1){ ok = false; }
+        score += c + (tl.indexOf(w) !== -1 ? 100 : 0);
+      });
+      return ok ? {e: e, s: score} : null;
+    }).filter(Boolean).sort(function(a, b){ return b.s - a.s; });
+    if(!hits.length){ results.innerHTML = "<p>No match. Try fewer or different words.</p>"; return; }
+    var html = '<div class="tiles">';
+    hits.forEach(function(h){
+      var t = h.e.text, tl0 = t.toLowerCase(), i = tl0.indexOf(words[0]);
+      if(i < 0 && /^\d{4,}$/.test(words[0])){ i = tl0.indexOf(Number(words[0]).toLocaleString("en-US")); }
+      if(i < 0){ i = 0; }
+      var a = Math.max(0, i - 40), b = Math.min(t.length, i + 80);
+      var snip = (a > 0 ? "..." : "") + t.slice(a, b).trim() + (b < t.length ? "..." : "");
+      html += '<button class="tile" data-go="' + h.e.id + '">' + esc(h.e.title) + "<small>" + esc(snip) + "</small></button>";
+    });
+    results.innerHTML = html + "</div>";
+  });
+
+  // Placard helper (nothing saved)
+  var out = document.getElementById("placOut");
+  out.style.scrollMarginTop = "96px";
+  function reveal(){ try { out.scrollIntoView({block: "start", behavior: "smooth"}); } catch(e){ out.scrollIntoView(); } }
+  var plac = document.getElementById("plac");
+  plac.addEventListener("input", function(ev){ if(ev.target.closest("fieldset")){ out.innerHTML = ""; } });
+  plac.addEventListener("change", function(ev){ if(ev.target.closest("fieldset")){ out.innerHTML = ""; } });
+  function num(id){
+    var el = document.getElementById(id), raw = el.value;
+    if(el.validity && el.validity.badInput){ return NaN; }
+    if(raw === ""){ return 0; }
+    var v = parseFloat(raw);
+    return (isFinite(v) && v >= 0) ? v : NaN;
+  }
+  document.getElementById("placGo").addEventListener("click", function(){
+    var t1 = Array.prototype.slice.call(document.querySelectorAll(".t1:checked")).map(function(b){ return b.value; });
+    var subPIH = document.getElementById("subPIH").checked;
+    var subDWW = document.getElementById("subDWW").checked;
+    var subUF6 = document.getElementById("subUF6").checked;
+    var sub = subPIH || subDWW || subUF6;
+    var bks = Array.prototype.slice.call(document.querySelectorAll("#plac .bk:checked")).map(function(b){ return b.value; });
+    var bNone = bks.indexOf("none") !== -1, bHM = bks.indexOf("hm") !== -1, bC9 = bks.indexOf("c9") !== -1, bIBC = bks.indexOf("ibc") !== -1, bD62 = bks.indexOf("d62") !== -1;
+    var bAny = bHM || bC9 || bIBC || bD62;
+    var LB454 = 454 / 0.45359237, LB1000 = 1000 / 0.45359237;
+    var catsEl = document.querySelector('input[name="cats"]:checked');
+    var w = num("w2"), w9 = num("w9");
+    var mixed = document.getElementById("mixed").checked;
+    var big = document.getElementById("big").checked;
+    if(isNaN(w) || isNaN(w9)){
+      out.innerHTML = '<div class="out"><p class="big">Check the weights.</p><p>Enter pounds as a number of 0 or more.</p></div>'; reveal(); return;
+    }
+    if(!bks.length){
+      out.innerHTML = '<div class="out"><p class="big">Answer step 3</p><p>Say whether there is any bulk packaging on the vehicle (a tote over 119 gal holding a liquid is bulk).</p></div>'; reveal(); return;
+    }
+    if(bNone && bAny){
+      out.innerHTML = '<div class="out"><p class="big">Step 3 answers conflict</p><p>You ticked "No bulk packaging" and a kind of bulk packaging. Untick one.</p></div>'; reveal(); return;
+    }
+    if(w > 0 && !catsEl){
+      out.innerHTML = '<div class="out"><p class="big">Answer step 4</p><p>Say whether the Table 2 weight is one category or more than one.</p></div>'; reveal(); return;
+    }
+    var msgs = [], req = false, cons = false;
+    if(t1.length){
+      req = true;
+      msgs.push("<b>Table 1 material on board: placard in any amount.</b> Placards: " + esc(t1.join(", ")) + ". Check 172.505 for any added subsidiary placard. <span class=\"cite\">172.504(e) Table 1; 172.505</span>");
+    }
+    if(sub){
+      req = true;
+      msgs.push("<b>172.505 material: the 1,001 lb exception does not apply to it.</b> Placard it for its primary hazard and add the 172.505 placards (" + [subPIH ? "POISON INHALATION HAZARD or POISON GAS" : "", subDWW ? "DANGEROUS WHEN WET" : "", subUF6 ? "CORROSIVE and POISON for the uranium hexafluoride; a RADIOACTIVE placard may also be required by 172.504(e)" : ""].filter(Boolean).join("; ") + "). <span class=\"cite\">172.504(c); 172.505</span>");
+    }
+    if(bHM){
+      req = true;
+      msgs.push("<b>Bulk packaging with hazmat (or empty but not cleaned and purged): placard it, whatever the weight,</b> unless a 172.514(b) exception applies (for example Class 9 residue under the RQ). Mark the ID number on the placard, an orange panel, or a white square-on-point display. <span class=\"cite\">172.504(a), (c); 172.514(b); 172.302; 172.332</span>");
+    }
+    if(bIBC){
+      msgs.push("<b>Empty IBCs under 173.29(d):</b> those IBCs by themselves do not need vehicle placards or ID number marking (any other material on the load is judged on its own), and a \"Residue IBC(s)\" document replaces the shipping paper, but only if every condition is met: steel, rigid plastic, or composite IBC of 550 gal (2,100 L) or less; residue only of PG II or III material of Class 3, 4.1, 5.1, 6.1, 8, or 9; no more than 0.3 percent by weight of capacity left; fully enclosed vehicle or freight container; going to a reconditioning, remanufacturing, requalification, disposal, or repair facility; a document marked \"Residue IBC(s)\" giving the number of IBCs for each class or division; each IBC still marked and labeled under Part 172 subparts D and E; motor vehicle or rail only. If any condition is not met, treat it as bulk with hazmat. <span class=\"cite\">173.29(d); 172.504(d)(2); 172.331(d)</span>");
+    }
+    if(bD62){
+      msgs.push("<b>Bulk Division 6.2:</b> Table 2 lists no placard for 6.2. Check the bulk ID number marking (172.302) and the packaging rules in Part 173. <span class=\"cite\">172.504(e)</span>");
+    }
+    if(bC9){
+      msgs.push("<b>Bulk Class 9:</b> no Class 9 placard needed in domestic transport, but the bulk packaging still needs its ID number marked. <span class=\"cite\">172.504(f)(9)</span>");
+    }
+    if(big && w < LB1000){
+      req = true;
+      msgs.push("<b>Your answers do not match:</b> you ticked 2,205 lb or more of at least one category but entered " + w + " lb. Recheck the weight. Until you do, treat the load as placarded. <span class=\"cite\">172.504(b)</span>");
+    }
+    if(subUF6 && w < LB454){
+      req = true;
+      msgs.push("<b>Your answers do not match:</b> you ticked 1,001 lb or more of uranium hexafluoride, and the step 4 weight should count it, but you entered " + w + " lb. Recheck the weight. Until you do, placard the other Table 2 material too. <span class=\"cite\">172.504(c); 172.505(b)</span>");
+    }
+    if(w >= LB454){
+      req = true;
+      if(mixed && !big){
+        msgs.push("<b>Non-bulk Table 2 at 1,001 lb or more:</b> placard each Table 2 category, or use one DANGEROUS placard for the mixed load. But any category that reaches 2,205 lb (1,000 kg) loaded at one loading facility needs its own placard. <span class=\"cite\">172.504(b), (c)</span>");
+      } else if(mixed && big && w >= LB1000){
+        msgs.push("<b>Non-bulk Table 2 at 1,001 lb or more:</b> any category that reaches 2,205 lb (1,000 kg) loaded at one facility needs its own placard. Categories under that may share one DANGEROUS placard. <span class=\"cite\">172.504(b)</span>");
+      } else if(mixed && big){
+        msgs.push("<b>Non-bulk Table 2 at 1,001 lb or more:</b> fix the weight mismatch above first; until then placard each Table 2 category separately. <span class=\"cite\">172.504(b)</span>");
+      } else {
+        msgs.push("<b>Non-bulk Table 2 at 1,001 lb or more, one category:</b> placard for that category. <span class=\"cite\">172.504(c)</span>");
+      }
+    } else if(w > 0 && w + w9 >= LB454){
+      cons = true;
+      msgs.push("<b>Placard to be safe.</b> The other Table 2 material is under 1,001 lb, but with the Class 9 weight the load is " + (w + w9) + " lb. Whether Class 9 weight counts is not settled (PHMSA interpretation request 26-0111, August 2026, unanswered when this was checked). Placard the non-Class 9 material; placarding when not required is allowed. <span class=\"cite\">172.504(c); 172.502(c)</span>");
+    } else if(w > 0 && !big && !subUF6){
+      if(subPIH || bHM){
+        msgs.push("<b>The other non-bulk Table 2 material</b> (not counting the " + (subPIH && bHM ? "inhalation hazard or bulk" : (subPIH ? "inhalation hazard" : "bulk")) + " material, which is placarded above) is under 1,001 lb: no extra placard is required for it by 172.504(c). <span class=\"cite\">172.504(c); PHMSA interpretation 98-0424</span>");
+      } else if(subDWW){
+        msgs.push("<b>The total you entered</b> (which counts the dangerous when wet material, to be safe) is under 1,001 lb: no extra placard is required for the other non-bulk Table 2 material by 172.504(c). The 172.505 material is placarded above. <span class=\"cite\">172.504(c); 172.505</span>");
+      } else {
+        msgs.push("<b>Non-bulk Table 2 under 1,001 lb:</b> no Table 2 placard is required by 172.504(c) for this weight. You may still placard if the placard matches the hazard. <span class=\"cite\">172.504(c); 172.502(c)</span>");
+      }
+    }
+    if(w9 > 0){
+      msgs.push("<b>Class 9:</b> no Class 9 placard needed in domestic transport. <span class=\"cite\">172.504(f)(9)</span>");
+    }
+    if(!(t1.length || sub || bAny || w > 0 || w9 > 0 || big) && catsEl){
+      out.innerHTML = '<div class="out"><p class="big">Enter the Table 2 weight</p><p>You answered how many categories but entered no weight. Enter the pounds to get an answer.</p></div>'; reveal(); return;
+    }
+    var any = t1.length || sub || bAny || w > 0 || w9 > 0 || big;
+    if(!any){
+      out.innerHTML = '<div class="out"><p class="big">Nothing entered</p><p>Tick what is on the load, or enter the weights.</p></div>'; reveal(); return;
+    }
+    if((bHM || sub) && mixed && w >= LB454){
+      msgs.push("<b>DANGEROUS may stand in only for non-bulk Table 2 placards.</b> A bulk packaging and any 172.505 subsidiary placard keep their own placards. <span class=\"cite\">172.504(b); 172.505</span>");
+    }
+    if(t1.length && mixed && w >= LB454){
+      msgs.push("<b>DANGEROUS never replaces a Table 1 placard.</b> It may only stand in for Table 2 placards. <span class=\"cite\">172.504(b)</span>");
+    }
+    var head = req ? "Placards required" : (cons ? "Placard (to be safe)" : "These answers do not trigger a placard");
+    var cls = (req || cons) ? "out yes" : "out";
+    var tail = (req || cons) ? ("The vehicle is placarded on each side and each end (172.504(a))." + (bHM ? " Separately, some bulk packagings themselves (portable tanks under 1,000 gal, IBCs, Large Packagings, and bulk bags or boxes and similar bulk packagings under 640 cu ft, not cargo tanks, flexible bulk containers, or tank cars) may be placarded on two opposite sides or labeled instead (172.514(c))." : "")) : "<b>This is not a clearance.</b> Recheck for Table 1 material, subsidiary hazards, bulk or empty bulk packagings, residue, and the total gross weight before you rely on it.";
+    out.innerHTML = '<div class="' + cls + '"><p class="big">' + head + '</p><ul><li>' + msgs.join("</li><li>") + '</li></ul><p>' + tail + ' Confirm against 172.504 and 172.505 before the truck moves.</p></div>';
+    reveal();
+  });
+  resetPlac = function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#plac fieldset input"), function(i){
+      if(i.type === "checkbox"){ i.checked = false; }
+      else if(i.type === "radio"){ i.checked = false; }
+      else { i.value = ""; }
+    });
+    out.innerHTML = "";
+  };
+  document.getElementById("placClear").addEventListener("click", function(){ resetPlac(); });
+
+  function resetPerLoad(){
+    lists.forEach(function(list){
+      if(!persists(list)){
+        Array.prototype.forEach.call(list.querySelectorAll(".ci input"), function(b){ b.checked = false; });
+      }
+      loadList(list);
+    });
+    if(resetPlac){ resetPlac(); }
+  }
+  var hiddenAt = 0, AWAY_MS = 60 * 60 * 1000;
+  window.addEventListener("pagehide", function(){ hiddenAt = Date.now(); });
+  function awayCheck(){
+    if(hiddenAt && Date.now() - hiddenAt > AWAY_MS){ resetPerLoad(); document.getElementById("loadReset").classList.remove("hidden"); }
+    hiddenAt = 0;
+  }
+  window.addEventListener("pageshow", function(e){
+    // a fresh load starts clean; a restore from the back/forward cache keeps
+    // per-load work unless the page was away more than an hour
+    if(!e.persisted){ resetPerLoad(); return; }
+    awayCheck();
+  });
+  document.addEventListener("click", function(ev){
+    var d = ev.target.closest("[data-dismiss]");
+    if(d){ document.getElementById(d.getAttribute("data-dismiss")).classList.add("hidden"); }
+  });
+  // phone locked or app switched: same 1 hour rule for per-load work
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    awayCheck();
+    lists.forEach(function(l){ if(persists(l)){ loadList(l); } });
+  });
+  setInterval(function(){ lists.forEach(function(l){ if(persists(l)){ loadList(l); } }); }, 5 * 60 * 1000);
+
+  show((location.hash || "#home").slice(1), false);
+})();
+</script>
+</body>
+</html>
